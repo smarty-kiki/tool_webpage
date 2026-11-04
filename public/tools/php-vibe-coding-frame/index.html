@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n-zh="php-vibe-coding-frame — 面向 Vibe Coding 的单层 MVC PHP 框架"
+         data-i18n-en="php-vibe-coding-frame — a single-layer MVC PHP framework for vibe coding">php-vibe-coding-frame — 面向 Vibe Coding 的单层 MVC PHP 框架</title>
+  <meta name="description"
+        data-i18n-zh="单层 MVC 的 PHP 框架：路由写成闭包，返回数组即输出 JSON，一个文件完成一个功能。不使用 DI 容器、注解、YAML 路由和 Composer autoload；MIT 开源，提供 Docker 开发环境，可快速运行 Hello World。"
+        data-i18n-en="A single-layer MVC PHP framework: routes are closures, arrays return JSON, and one file holds one feature. No DI container, annotations, YAML routes, or Composer autoload. MIT licensed, with a Docker development environment and a quick Hello World.">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/php-vibe-coding-frame.svg">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <style>
+    /* ============================================================
+       Hero：多个光标一起把同一个文件“搭”出来
+       ============================================================ */
+    .pf-stage { position: relative; padding-bottom: 46px; }
+
+    .pf-mock {
+      min-height: 470px;
+      overflow: hidden;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background:
+        radial-gradient(420px 300px at 50% -6%, rgba(167, 43, 224, 0.24), transparent 68%),
+        linear-gradient(160deg, #161b37 0%, #0d1024 62%);
+      box-shadow: 0 30px 80px rgba(39, 20, 63, 0.22);
+    }
+    .pf-mock::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 18px 18px;
+      opacity: 0.32;
+      -webkit-mask-image: radial-gradient(82% 72% at 50% 42%, #000 0%, transparent 84%);
+              mask-image: radial-gradient(82% 72% at 50% 42%, #000 0%, transparent 84%);
+    }
+
+    .pf-editor {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(462px, 92%);
+      z-index: 2;
+      background: rgba(10, 13, 28, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+    .pf-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .pf-dots { display: flex; gap: 5px; flex: none; }
+    .pf-dots i { width: 8px; height: 8px; border-radius: 50%; background: #ff5f57; }
+    .pf-dots i:nth-child(2) { background: #febc2e; }
+    .pf-dots i:nth-child(3) { background: #28c840; }
+    .pf-tab {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.5);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pf-tab b { color: #e9ebf4; font-weight: 600; }
+    .pf-tag {
+      margin-left: auto;
+      flex: none;
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      padding: 2px 7px;
+    }
+
+    .pf-code { padding: 12px 0 11px; font-size: 11.5px; line-height: 1.85; }
+    .pf-line {
+      display: flex;
+      gap: 10px;
+      padding-right: 12px;
+      white-space: pre;
+      overflow: hidden;
+    }
+    .pf-ln {
+      flex: none;
+      width: 26px;
+      text-align: right;
+      color: rgba(255, 255, 255, 0.2);
+      font-size: 10.5px;
+      user-select: none;
+    }
+    .pf-line code { font-family: inherit; font-size: inherit; color: #c9cfe6; }
+    .c-kw  { color: #c792ea; }
+    .c-fn  { color: #82aaff; }
+    .c-str { color: #c3e88d; }
+    .c-var { color: #f78c6c; }
+    .c-cmt { color: #6b7394; font-style: italic; }
+
+    .pf-resp {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.022);
+      font-size: 10.5px;
+    }
+    .pf-req { color: rgba(255, 255, 255, 0.48); letter-spacing: 0.04em; }
+    .pf-req b { color: #e9ebf4; font-weight: 600; }
+    .pf-code-status { color: #5eead4; font-weight: 700; }
+    .pf-json {
+      margin-left: auto;
+      max-width: 64%;
+      color: rgba(255, 255, 255, 0.55);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pf-pill {
+      position: absolute;
+      right: 14px;
+      bottom: 64px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      padding: 9px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(192, 132, 252, 0.42);
+      background: linear-gradient(135deg, rgba(192, 132, 252, 0.2), rgba(94, 234, 212, 0.12)), rgba(14, 17, 36, 0.94);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 11.5px;
+      font-weight: 600;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      animation: pf-drift 5.6s ease-in-out infinite;
+    }
+    .pf-pill i {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(94, 234, 212, 0.16);
+      color: #5eead4;
+      font-style: normal;
+    }
+    .pf-pill svg { width: 10px; height: 10px; }
+    @keyframes pf-drift {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-7px); }
+    }
+
+    .pf-hud {
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      width: min(400px, 90%);
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(10, 13, 28, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: rgba(255, 255, 255, 0.5);
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.01em;
+    }
+    .pf-hud-avs { display: flex; flex: none; }
+    .pf-hud-avs i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid #12162b;
+      margin-left: -4px;
+      display: block;
+    }
+    .pf-hud-avs i:first-child { margin-left: 0; }
+    .pf-hud b { color: rgba(255, 255, 255, 0.85); font-weight: 700; }
+    .pf-hud-count { flex: none; }
+    .pf-prog { flex: 1; min-width: 26px; height: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+    .pf-prog i {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #c084fc, #f472b6, #5eead4);
+      transition: width 0.3s ease;
+    }
+    .pf-hud-zero { flex: none; }
+    .pf-hud-zero b { color: #5eead4; }
+
+    @keyframes pf-beat {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50%      { opacity: 1;    transform: scale(1.15); }
+    }
+    .is-building .pf-hud-avs i { animation: pf-beat 1.5s ease-in-out infinite; }
+    .is-building .pf-hud-avs i:nth-child(2) { animation-delay: -0.35s; }
+    .is-building .pf-hud-avs i:nth-child(3) { animation-delay: -0.7s; }
+    .is-building .pf-hud-avs i:nth-child(4) { animation-delay: -1.05s; }
+    .is-built .pf-hud-avs i { animation: none; }
+
+    @keyframes pf-in {
+      from { opacity: 0; transform: translate(-50%, 12px); }
+    }
+    .is-building .pf-editor { animation: pf-in 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    @keyframes pf-fade-up {
+      from { opacity: 0; transform: translate(-50%, 8px); }
+    }
+    .is-building .pf-hud { animation: pf-fade-up 0.55s 0.12s ease both; }
+
+    .pf-replay {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.25s ease, visibility 0.25s, color 0.15s, border-color 0.15s;
+      box-shadow: 0 6px 18px rgba(70, 53, 25, 0.08);
+    }
+    .pf-replay svg { width: 12px; height: 12px; }
+    .pf-replay:hover { color: var(--text); border-color: rgba(30, 24, 12, 0.24); }
+    .pf-stage.is-built .pf-replay { visibility: visible; opacity: 1; }
+
+    /* 动画覆盖层 */
+    .pf-cursors {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      overflow: hidden;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+    .pf-cur {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 30;
+      opacity: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+      transition: opacity 0.25s ease, transform 0.34s cubic-bezier(0.25, 0.9, 0.25, 1);
+    }
+    .pf-cur.live { opacity: 1; }
+    .pf-cur.out { opacity: 0; }
+    .pf-cur svg { display: block; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45)); }
+    .pf-cur b {
+      position: absolute;
+      left: 15px;
+      top: 15px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #fff;
+      font-family: "SF Mono", ui-monospace, Menlo, monospace;
+      font-size: 9px;
+      line-height: 1.35;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .pf-box {
+      position: absolute;
+      z-index: 10;
+      border: 1.3px solid;
+      border-radius: 3px;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    .pf-box.in { opacity: 1; }
+    .pf-box.out { opacity: 0; transition: opacity 0.4s ease; }
+    .pf-dim {
+      position: absolute;
+      right: -1px;
+      top: -15px;
+      padding: 1px 4px;
+      border-radius: 3px 3px 0 0;
+      color: #fff;
+      font-family: "SF Mono", ui-monospace, Menlo, monospace;
+      font-size: 8.5px;
+      line-height: 1.5;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .pf-dim.inside { top: 2px; right: 2px; border-radius: 2px; }
+    .pf-hd {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #fff;
+      border: 1px solid;
+      border-color: inherit;
+      border-radius: 1px;
+    }
+    .pf-hd.tl { left: -3px; top: -3px; }
+    .pf-hd.tr { right: -3px; top: -3px; }
+    .pf-hd.bl { left: -3px; bottom: -3px; }
+    .pf-hd.br { right: -3px; bottom: -3px; }
+
+    .pf-mq {
+      position: absolute;
+      z-index: 9;
+      border: 1px dashed rgba(192, 132, 252, 0.6);
+      background: rgba(192, 132, 252, 0.05);
+      border-radius: 4px;
+      transition: opacity 0.4s ease, width 0.3s cubic-bezier(0.3, 0.9, 0.4, 1), height 0.3s cubic-bezier(0.3, 0.9, 0.4, 1);
+    }
+    .pf-mq.out { opacity: 0; }
+
+    .pf-rip {
+      position: absolute;
+      z-index: 20;
+      width: 10px;
+      height: 10px;
+      margin: -5px 0 0 -5px;
+      border: 1.6px solid;
+      border-radius: 50%;
+      animation: pf-rip 0.55s ease-out forwards;
+    }
+    @keyframes pf-rip {
+      from { transform: scale(0.3); opacity: 0.9; }
+      to   { transform: scale(2.4); opacity: 0; }
+    }
+
+    /* 构建中 / 已完成的状态 */
+    .is-building [data-pv] { opacity: 0; }
+    .is-building [data-pv].rv { opacity: 1; transition: opacity 0.22s ease; }
+    .is-building [data-pv-wipe] { clip-path: inset(0 100% 0 0); }
+    .is-building [data-pv-wipe].rv {
+      clip-path: inset(0 0 0 0);
+      transition: opacity 0.15s ease, clip-path 0.36s cubic-bezier(0.3, 0.8, 0.3, 1);
+    }
+
+    /* ============================================================
+       正文局部样式
+       ============================================================ */
+    .pf-cut {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 8px 28px rgba(70, 53, 25, 0.06);
+    }
+    .pf-cut-head,
+    .pf-cut-row {
+      display: grid;
+      grid-template-columns: 1fr 42px 1.12fr;
+      gap: 14px;
+      align-items: center;
+      padding: 15px 24px;
+    }
+    .pf-cut-head {
+      padding-top: 11px;
+      padding-bottom: 11px;
+      background: rgba(30, 24, 12, 0.03);
+      border-bottom: 1px solid var(--border);
+      color: var(--faint);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .pf-cut-row + .pf-cut-row { border-top: 1px solid var(--border); }
+    .pf-cut-row .old {
+      color: var(--faint);
+      font-size: 14.5px;
+      text-decoration: line-through;
+      text-decoration-color: rgba(30, 24, 12, 0.25);
+    }
+    .pf-cut-row .arrow { text-align: center; color: var(--accent-ink); font-weight: 800; }
+    .pf-cut-row .new { font-size: 15px; font-weight: 600; line-height: 1.55; }
+    .pf-cut-row code,
+    .pf-cut-note code,
+    .step code {
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      color: #8c4a24;
+      background: rgba(30, 24, 12, 0.055);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 5px;
+    }
+
+    .pf-cmd {
+      display: block;
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      color: #8c4a24;
+      background: rgba(30, 24, 12, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-top: 10px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .step .pf-cmd:first-of-type { margin-top: 16px; }
+    .pf-hint { display: block; margin-top: 10px; color: var(--faint); font-size: 12.5px; line-height: 1.7; }
+
+    .pf-first {
+      max-width: 760px;
+      margin: 28px auto 0;
+      background: #10142a;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(20, 12, 38, 0.18);
+    }
+    .pf-first-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.5);
+    }
+    .pf-first-bar .pf-tab b { color: #e9ebf4; }
+    .pf-first-add {
+      margin-left: auto;
+      color: #c084fc;
+      font-size: 10.5px;
+      letter-spacing: 0.05em;
+    }
+    .pf-first-code {
+      padding: 16px 20px;
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.85;
+      color: #c9cfe6;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .pf-first-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 20px;
+      padding: 13px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.02);
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.5);
+    }
+    .pf-first-foot code { color: #c3e88d; }
+    .pf-first-foot .pf-result { color: #5eead4; }
+
+    @media (max-width: 640px) {
+      .pf-cut-head { display: none; }
+      .pf-cut-row { grid-template-columns: 1fr; gap: 6px; padding: 16px 18px; }
+      .pf-cut-row .old { font-size: 13px; }
+      .pf-cut-row .arrow { display: none; }
+      .pf-cut-row .new::before { content: "→ "; color: var(--accent-ink); }
+      .pf-first-code { font-size: 11.5px; padding: 14px 16px; }
+      .pf-cmd { white-space: normal; word-break: break-all; }
+    }
+
+    @media (max-width: 560px) {
+      .pf-stage { padding-bottom: 42px; }
+      .pf-mock { min-height: 440px; }
+      .pf-editor { top: 24px; }
+      .pf-pill { right: 8px; bottom: 60px; font-size: 10.5px; padding: 8px 11px; }
+      .pf-hud { width: 93%; gap: 7px; padding: 8px 10px; font-size: 9.5px; }
+      .pf-json { max-width: 100%; margin-left: 0; flex-basis: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pf-pill { animation: none; }
+    }
+  </style>
+</head>
+<body style="--accent: #a72be0; --btn-text: #ffffff;">
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="back-link" href="../../">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        <span data-i18n-zh="所有工具" data-i18n-en="All tools">所有工具</span>
+      </a>
+      <div class="nav-right">
+        <a class="btn btn-primary btn-sm" href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          <span>GitHub</span>
+        </a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============ Hero ============ -->
+    <section class="hero">
+      <canvas id="hero-gl" aria-hidden="true"
+              data-mode="sop" data-colors="#c084fc,#e879f9,#5eead4"></canvas>
+      <div class="container hero-inner">
+
+        <div class="hero-copy">
+          <div class="hero-app">
+            <img src="../../assets/img/php-vibe-coding-frame.svg" alt="php-vibe-coding-frame">
+            <div>
+              <div class="hero-app-name">php-vibe-coding-frame</div>
+              <div class="hero-app-cat" data-i18n-zh="单层 MVC PHP 框架 · 面向 Vibe Coding" data-i18n-en="Single-layer MVC PHP framework · for Vibe Coding">单层 MVC PHP 框架 · 面向 Vibe Coding</div>
+            </div>
+          </div>
+          <h1 class="hero-title"
+              data-i18n-zh="路由、逻辑、响应，<br><em>写在一个文件里。</em>"
+              data-i18n-en="Route, logic, response —<br><em>all in one file.</em>">路由、逻辑、响应，<br><em>写在一个文件里。</em></h1>
+          <p class="hero-sub"
+             data-i18n-zh="单层 MVC 的 PHP 框架。路由直接写成闭包，返回值直接作为响应：数组返回 JSON，字符串返回 HTML。不使用 DI 容器、注解、YAML 路由和 Composer autoload。一个功能放在一个文件里，阅读、修改和静态分析都不需要跨文件追踪。"
+             data-i18n-en="A single-layer MVC PHP framework. Routes are closures, and return values become responses: arrays produce JSON, strings produce HTML. No DI container, no annotations, no YAML routes, no Composer autoload. One feature lives in one file, so reading, editing, and static analysis do not require tracing across files.">单层 MVC 的 PHP 框架。路由直接写成闭包，返回值直接作为响应：数组返回 JSON，字符串返回 HTML。不使用 DI 容器、注解、YAML 路由和 Composer autoload。一个功能放在一个文件里，阅读、修改和静态分析都不需要跨文件追踪。</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+              <span data-i18n-zh="去 GitHub 看源码" data-i18n-en="View the source">去 GitHub 看源码</span>
+            </a>
+            <a class="btn btn-ghost" href="#start" data-i18n-zh="查看上手步骤" data-i18n-en="View setup steps">查看上手步骤</a>
+          </div>
+          <div class="facts">
+            <span class="fact" data-i18n-zh="MIT 开源" data-i18n-en="MIT licensed">MIT 开源</span>
+            <span class="fact" data-i18n-zh="单层 MVC · 无 DI" data-i18n-en="Single-layer MVC · no DI">单层 MVC · 无 DI</span>
+            <span class="fact" data-i18n-zh="一个文件一个功能" data-i18n-en="One file per feature">一个文件一个功能</span>
+            <span class="fact" data-i18n-zh="原生支持 PHP-FPM" data-i18n-en="Runs on PHP-FPM">原生支持 PHP-FPM</span>
+          </div>
+        </div>
+
+        <!-- 产品 mock：四个光标一起把同一个文件写出来 -->
+        <div class="pf-stage" id="pf-stage">
+          <div class="mock pf-mock" id="pf-mock" aria-hidden="true">
+            <div class="pf-editor">
+              <div class="pf-bar" data-pv data-pv-tag="layout">
+                <span class="pf-dots"><i></i><i></i><i></i></span>
+                <span class="pf-tab"><span>controller/</span><b>order.php</b></span>
+                <span class="pf-tag">PHP-FPM</span>
+              </div>
+              <div class="pf-code">
+                <div class="pf-line" data-pv data-pv-wipe data-pv-tag="route"><span class="pf-ln">1</span><code><span class="c-kw">if_post</span>(<span class="c-str">'/order'</span>, <span class="c-kw">function</span> () {</code></div>
+                <div class="pf-line" data-pv data-pv-wipe data-pv-tag="entity"><span class="pf-ln">2</span><code>    <span class="c-var">$order</span> = <span class="c-fn">order::create</span>(</code></div>
+                <div class="pf-line" data-pv data-pv-wipe data-pv-tag="input"><span class="pf-ln">3</span><code>        <span class="c-fn">input</span>(<span class="c-str">'user_id'</span>),</code></div>
+                <div class="pf-line" data-pv data-pv-wipe data-pv-tag="input"><span class="pf-ln">4</span><code>        <span class="c-fn">input</span>(<span class="c-str">'amount'</span>)</code></div>
+                <div class="pf-line" data-pv data-pv-wipe data-pv-tag="closure"><span class="pf-ln">5</span><code>    );</code></div>
+                <div class="pf-line" data-pv data-pv-wipe data-pv-tag="json"><span class="pf-ln">6</span><code>    <span class="c-kw">return</span> <span class="c-var">$order</span>;  <span class="c-cmt">// → JSON</span></code></div>
+                <div class="pf-line" data-pv data-pv-wipe data-pv-tag="end"><span class="pf-ln">7</span><code>});</code></div>
+              </div>
+              <div class="pf-resp" data-pv data-pv-tag="200">
+                <span class="pf-req">POST <b>/order</b></span>
+                <span class="pf-code-status">200</span>
+                <code class="pf-json">{ "id": 1021, "user_id": 7, "amount": 128, … }</code>
+              </div>
+            </div>
+
+            <div class="pf-pill" data-pv data-pv-wipe data-pv-tag="uow">
+              <i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></i>
+              <span data-i18n-zh="闭包结束，自动提交事务" data-i18n-en="Closure ends, transaction commits">闭包结束，自动提交事务</span>
+            </div>
+
+            <div class="pf-hud">
+              <span class="pf-hud-avs">
+                <i style="background:#8b5cf6;"></i>
+                <i style="background:#db2777;"></i>
+                <i style="background:#0e7490;"></i>
+                <i style="background:#c2410c;"></i>
+              </span>
+              <span class="pf-hud-count"><b id="pf-done">10</b>/<b id="pf-total">10</b> <span data-i18n-zh="片段" data-i18n-en="pieces">片段</span></span>
+              <span class="pf-prog"><i id="pf-bar"></i></span>
+              <span class="pf-hud-zero"><b>0</b> <span data-i18n-zh="中间层" data-i18n-en="layers">中间层</span></span>
+            </div>
+
+            <div class="pf-cursors" id="pf-cursors"></div>
+          </div>
+
+          <button class="pf-replay" id="pf-replay" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><polyline points="20 4 20 11 13 11"/></svg>
+            <span data-i18n-zh="重播构建" data-i18n-en="Replay the build">重播构建</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ 为什么 ============ -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n-zh="为什么这样设计" data-i18n-en="WHY">为什么这样设计</span>
+          <h2 class="section-title"
+              data-i18n-zh="AI 生成代码很快，<br>但多层结构会增加修改成本。"
+              data-i18n-en="AI generates code quickly,<br>but layered structures raise the cost of changes.">AI 生成代码很快，<br>但多层结构会增加修改成本。</h2>
+          <p class="section-sub"
+             data-i18n-zh="传统分层适合大型团队分工；AI 参与时，每增加一层就要多读一个文件。"
+             data-i18n-en="Layering suits large teams; with AI, each additional layer adds another file to read.">传统分层适合大型团队分工；AI 参与时，每增加一层就要多读一个文件。</p>
+        </div>
+
+        <div class="pain-grid">
+          <div class="pain-card">
+            <h3 data-i18n-zh="上手前要先学一整套概念" data-i18n-en="A full set of concepts before the first line">上手前要先学一整套概念</h3>
+            <p data-i18n-zh="ServiceProvider、Facade、容器绑定、注解缓存。人和 AI 都需要先掌握这些机制，才能开始写业务代码。"
+               data-i18n-en="Service providers, facades, container bindings, and annotation caches: people and AI both need to learn them before writing business code.">ServiceProvider、Facade、容器绑定、注解缓存。人和 AI 都需要先掌握这些机制，才能开始写业务代码。</p>
+          </div>
+          <div class="pain-card">
+            <h3 data-i18n-zh="改一个功能要改多个文件" data-i18n-en="One change spans multiple files">改一个功能要改多个文件</h3>
+            <p data-i18n-zh="路由、Controller、Service、Repository、DTO。每增加一层，就需要多一次跨文件查找。"
+               data-i18n-en="Route, controller, service, repository, DTO: each added layer means another cross-file lookup.">路由、Controller、Service、Repository、DTO。每增加一层，就需要多一次跨文件查找。</p>
+          </div>
+          <div class="pain-card">
+            <h3 data-i18n-zh="框架行为难以追踪" data-i18n-en="Framework behavior is hard to trace">框架行为难以追踪</h3>
+            <p data-i18n-zh="__call 代理、Facade 静态代理、注解解析。这些机制不直接体现在业务代码中，静态分析工具也难以追踪。"
+               data-i18n-en="__call proxies, static facades, annotation parsing: these mechanisms are not visible in business code, and static analysis cannot follow them fully.">__call 代理、Facade 静态代理、注解解析。这些机制不直接体现在业务代码中，静态分析工具也难以追踪。</p>
+          </div>
+        </div>
+
+        <p class="pain-transition"
+           data-i18n-zh="这个框架去掉了不必要的中间层：<br><em>请求进入后的路由、数据处理和响应，都写在同一个文件里</em>。"
+           data-i18n-en="This framework removes unnecessary middle layers:<br><em>routing, data handling, and the response for a request are all written in one file</em>.">这个框架去掉了不必要的中间层：<br><em>请求进入后的路由、数据处理和响应，都写在同一个文件里</em>。</p>
+      </div>
+    </section>
+
+    <!-- ============ 结构选择 ============ -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n-zh="结构选择" data-i18n-en="STRUCTURAL CHOICE">结构选择</span>
+          <h2 class="section-title"
+              data-i18n-zh="功能没有减少，<br><em>只去掉中间层。</em>"
+              data-i18n-en="Capabilities are kept.<br><em>Middle layers are removed.</em>">功能没有减少，<br><em>只去掉中间层。</em></h2>
+          <p class="section-sub"
+             data-i18n-zh="去掉的是转接层，不是功能。一个文件足以说明完整逻辑时，多余的中间层只会增加维护成本。"
+             data-i18n-en="Hand-off layers are removed, not capabilities. When one file explains the full logic, extra middle layers only add maintenance cost.">去掉的是转接层，不是功能。一个文件足以说明完整逻辑时，多余的中间层只会增加维护成本。</p>
+        </div>
+
+        <div class="pf-cut">
+          <div class="pf-cut-head">
+            <span data-i18n-zh="常见做法" data-i18n-en="Conventional approach">常见做法</span>
+            <span></span>
+            <span data-i18n-zh="本框架的做法" data-i18n-en="This framework">本框架的做法</span>
+          </div>
+          <div class="pf-cut-row">
+            <span class="old" data-i18n-zh="路由文件 + Controller 类" data-i18n-en="Route file + controller class">路由文件 + Controller 类</span>
+            <span class="arrow" aria-hidden="true">→</span>
+            <span class="new" data-i18n-zh="路由闭包与逻辑写在同一个文件" data-i18n-en="Route closures and logic in one file">路由闭包与逻辑写在同一个文件</span>
+          </div>
+          <div class="pf-cut-row">
+            <span class="old" data-i18n-zh="Service 层" data-i18n-en="Service layer">Service 层</span>
+            <span class="arrow" aria-hidden="true">→</span>
+            <span class="new" data-i18n-zh="复杂逻辑放在 <code>domain/knowledge/</code>" data-i18n-en="Complex logic lives in <code>domain/knowledge/</code>">复杂逻辑放在 <code>domain/knowledge/</code></span>
+          </div>
+          <div class="pf-cut-row">
+            <span class="old" data-i18n-zh="DI 容器 / 自动注入" data-i18n-en="DI container / auto-wiring">DI 容器 / 自动注入</span>
+            <span class="arrow" aria-hidden="true">→</span>
+            <span class="new" data-i18n-zh="显式 <code>include</code> + 函数调用" data-i18n-en="Explicit <code>include</code> + function calls">显式 <code>include</code> + 函数调用</span>
+          </div>
+          <div class="pf-cut-row">
+            <span class="old" data-i18n-zh="Repository 接口 + 实现" data-i18n-en="Repository interface + implementation">Repository 接口 + 实现</span>
+            <span class="arrow" aria-hidden="true">→</span>
+            <span class="new" data-i18n-zh="DAO 直接继承，调用方式统一" data-i18n-en="DAOs inherit directly, one calling convention">DAO 直接继承，调用方式统一</span>
+          </div>
+          <div class="pf-cut-row">
+            <span class="old" data-i18n-zh="DTO / FormRequest" data-i18n-en="DTO / FormRequest">DTO / FormRequest</span>
+            <span class="arrow" aria-hidden="true">→</span>
+            <span class="new" data-i18n-zh="<code>input()</code> / <code>input_json()</code> 直接取值" data-i18n-en="Read values straight from <code>input()</code> / <code>input_json()</code>"><code>input()</code> / <code>input_json()</code> 直接取值</span>
+          </div>
+          <div class="pf-cut-row">
+            <span class="old" data-i18n-zh="事件 + 监听器" data-i18n-en="Events + listeners">事件 + 监听器</span>
+            <span class="arrow" aria-hidden="true">→</span>
+            <span class="new" data-i18n-zh="成功 / 失败两个生命周期钩子" data-i18n-en="Two lifecycle hooks: success and failure">成功 / 失败两个生命周期钩子</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 核心能力 ============ -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n-zh="核心能力" data-i18n-en="FEATURES">核心能力</span>
+          <h2 class="section-title"
+              data-i18n-zh="内置常用能力，<br><em>没有隐式行为</em>。"
+              data-i18n-en="Common capabilities built in,<br><em>no implicit behavior</em>.">内置常用能力，<br><em>没有隐式行为</em>。</h2>
+          <p class="section-sub"
+             data-i18n-zh="请求从进入到返回的每一步，都写在可以直接阅读的代码里。"
+             data-i18n-en="Every step from request to response is written in directly readable code.">请求从进入到返回的每一步，都写在可以直接阅读的代码里。</p>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h3a2 2 0 0 0 2-2V8a2 2 0 0 1 2-2h1"/></svg>
+            </div>
+            <h3 data-i18n-zh="路由即闭包" data-i18n-en="Routes are closures">路由即闭包</h3>
+            <p data-i18n-zh="<code>if_post('/order', function () {…})</code> 直接写在 <code>controller/</code> 里，入口 <code>include</code> 一行完成注册。不需要路由文件指向 Controller 类，也不需要在多个文件之间跳转。"
+               data-i18n-en="<code>if_post('/order', function () {…})</code> is written directly in <code>controller/</code>; one <code>include</code> at the entry point registers it. There is no route file pointing to a controller class, and no need to jump between files."><code>if_post('/order', function () {…})</code> 直接写在 <code>controller/</code> 里，入口 <code>include</code> 一行完成注册。不需要路由文件指向 Controller 类，也不需要在多个文件之间跳转。</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h13l-3-3"/><path d="M20 17H7l3 3"/><path d="M17 7l3 3-3 3"/><path d="M7 17l-3-3 3-3"/></svg>
+            </div>
+            <h3 data-i18n-zh="返回即响应" data-i18n-en="The return value is the response">返回即响应</h3>
+            <p data-i18n-zh="返回数组时输出 JSON，返回字符串时输出 HTML。不需要 <code>response()->json()</code> 或 <code>view()</code> 包装；查看 <code>return</code> 语句即可确定响应格式。"
+               data-i18n-en="An array returns JSON and a string returns HTML. No <code>response()->json()</code> or <code>view()</code> wrapper; the <code>return</code> statement determines the response format.">返回数组时输出 JSON，返回字符串时输出 HTML。不需要 <code>response()->json()</code> 或 <code>view()</code> 包装；查看 <code>return</code> 语句即可确定响应格式。</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7" ry="3"/><path d="M5 5.5v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/><path d="M5 11.5v6c0 1.7 3.1 3 7 3 1.1 0 2.1-.1 3-.4"/><path d="M16.5 18.5l1.6 1.6 3-3"/></svg>
+            </div>
+            <h3 data-i18n-zh="自动提交事务" data-i18n-en="Automatic transaction commit">自动提交事务</h3>
+            <p data-i18n-zh="每个路由闭包都自动包含在 <code>unit_of_work()</code> 中。创建实体或修改属性后，即使没有调用 <code>save()</code>，数据也会写入；事务提交和乐观锁校验由框架处理。"
+               data-i18n-en="Every route closure runs inside <code>unit_of_work()</code>. After creating entities or changing fields, data is saved even without calling <code>save()</code>; transaction commits and optimistic-lock checks are handled by the framework.">每个路由闭包都自动包含在 <code>unit_of_work()</code> 中。创建实体或修改属性后，即使没有调用 <code>save()</code>，数据也会写入；事务提交和乐观锁校验由框架处理。</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+            </div>
+            <h3 data-i18n-zh="没有隐式行为，逻辑可追踪" data-i18n-en="No implicit behavior; traceable logic">没有隐式行为，逻辑可追踪</h3>
+            <p data-i18n-zh="没有 <code>__call</code> 代理、注解解析或 Facade 静态代理。Ctrl+Click 可以跳到源码，grep 可以找到全部引用，静态分析工具也能追踪调用关系。"
+               data-i18n-en="No <code>__call</code> proxies, annotation parsing, or static facades. Ctrl+Click reaches the source, grep finds every reference, and static analysis can follow the call graph.">没有 <code>__call</code> 代理、注解解析或 Facade 静态代理。Ctrl+Click 可以跳到源码，grep 可以找到全部引用，静态分析工具也能追踪调用关系。</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5l8 4.5 8-4.5"/></svg>
+            </div>
+            <h3 data-i18n-zh="内置常用能力" data-i18n-en="Common capabilities built in">内置常用能力</h3>
+            <p data-i18n-zh="ActiveRecord、软删除、乐观锁、关系与批量加载；MySQL / ClickHouse 迁移；Beanstalkd / Kafka 队列；Blade 模板、CLI、拦截器、多环境配置。"
+               data-i18n-en="ActiveRecord, soft deletes, optimistic locking, relations and batch loading; MySQL / ClickHouse migrations; Beanstalkd / Kafka queues; Blade templates, CLI, interceptors, and per-environment config.">ActiveRecord、软删除、乐观锁、关系与批量加载；MySQL / ClickHouse 迁移；Beanstalkd / Kafka 队列；Blade 模板、CLI、拦截器、多环境配置。</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><polyline points="7 9.5 10 12 7 14.5"/><line x1="12" y1="15" x2="17" y2="15"/></svg>
+            </div>
+            <h3 data-i18n-zh="一条命令启动环境" data-i18n-en="One command starts the environment">一条命令启动环境</h3>
+            <p data-i18n-zh="安装 Docker 后，一条脚本即可启动开发环境、MySQL 和队列 worker，并自动执行数据库迁移；启动后访问 localhost 即可看到 Hello World。"
+               data-i18n-en="With Docker installed, one script starts the development environment, MySQL, and the queue worker, then runs database migrations automatically. Once it starts, localhost serves Hello World.">安装 Docker 后，一条脚本即可启动开发环境、MySQL 和队列 worker，并自动执行数据库迁移；启动后访问 localhost 即可看到 Hello World。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 快速上手 ============ -->
+    <section class="section" id="start" style="scroll-margin-top: 76px;">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n-zh="快速上手" data-i18n-en="QUICK START">快速上手</span>
+          <h2 class="section-title"
+              data-i18n-zh="克隆仓库，启动服务，<em>编写第一个路由</em>。"
+              data-i18n-en="Clone the repository, start the services, <em>write your first route</em>.">克隆仓库，启动服务，<em>编写第一个路由</em>。</h2>
+          <p class="section-sub"
+             data-i18n-zh="无需安装 PHP 或执行 <code>composer install</code>；有 Docker 即可。示例为 hello 路由。"
+             data-i18n-en="No PHP installation or <code>composer install</code> is required; Docker is enough. The example is a hello route.">无需安装 PHP 或执行 <code>composer install</code>；有 Docker 即可。示例为 hello 路由。</p>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <h3 data-i18n-zh="克隆仓库" data-i18n-en="Clone the repository">克隆仓库</h3>
+            <p data-i18n-zh="仓库同时作为项目模板，克隆后可直接作为新项目使用。"
+               data-i18n-en="The repository also serves as the project template; clone it and use it directly as your new project.">仓库同时作为项目模板，克隆后可直接作为新项目使用。</p>
+            <span class="pf-cmd">git clone https://github.com/smarty-kiki/php-vibe-coding-frame.git my-project</span>
+            <span class="pf-cmd">cd my-project</span>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <h3 data-i18n-zh="启动开发环境" data-i18n-en="Start the development environment">启动开发环境</h3>
+            <p data-i18n-zh="开发环境、MySQL 和队列 worker 会一并启动，数据库迁移自动执行；过程中需要输入一次 sudo 密码。"
+               data-i18n-en="The development server, MySQL, and the queue worker start together, and migrations run automatically. You will enter your sudo password once.">开发环境、MySQL 和队列 worker 会一并启动，数据库迁移自动执行；过程中需要输入一次 sudo 密码。</p>
+            <span class="pf-cmd">sh project/tool/start_development_server.sh</span>
+            <span class="pf-hint" data-i18n-zh="端口为 80 / 3306 / 12345 / 12346；如发生冲突，修改脚本中的端口映射。"
+                    data-i18n-en="Ports 80 / 3306 / 12345 / 12346; if they conflict, change the port mappings in the script.">端口为 80 / 3306 / 12345 / 12346；如发生冲突，修改脚本中的端口映射。</span>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <h3 data-i18n-zh="添加第一个路由" data-i18n-en="Add your first route">添加第一个路由</h3>
+            <p data-i18n-zh="在 <code>controller/hello.php</code> 中写一个闭包，然后在 <code>public/index.php</code> 中添加一行 <code>include</code>。返回数组即输出 JSON。"
+               data-i18n-en="Write a closure in <code>controller/hello.php</code>, then add one <code>include</code> line in <code>public/index.php</code>. Returning an array produces JSON.">在 <code>controller/hello.php</code> 中写一个闭包，然后在 <code>public/index.php</code> 中添加一行 <code>include</code>。返回数组即输出 JSON。</p>
+          </div>
+        </div>
+
+        <div class="pf-first">
+          <div class="pf-first-bar">
+            <span class="pf-dots"><i></i><i></i><i></i></span>
+            <span class="pf-tab"><span>controller/</span><b>hello.php</b></span>
+            <span class="pf-first-add" data-i18n-zh="新建文件" data-i18n-en="NEW FILE">新建文件</span>
+          </div>
+          <div class="pf-first-code"><code><span class="c-kw">if_get</span>(<span class="c-str">'/hello/*'</span>, <span class="c-kw">function</span> (<span class="c-var">$name</span>) {
+    <span class="c-kw">return</span> [<span class="c-str">'hello'</span> =&gt; <span class="c-var">$name</span>];   <span class="c-cmt">// → JSON</span>
+});</code></div>
+          <div class="pf-first-foot">
+            <span>public/index.php</span>
+            <code>include CONTROLLER_DIR.'/hello.php';</code>
+            <span class="pf-result">$ curl http://localhost/hello/kiki → {"hello":"kiki"}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="section section-alt" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n-zh="常见问题" data-i18n-en="FAQ">常见问题</span>
+          <h2 class="section-title"
+              data-i18n-zh="使用前，<em>先说明适用范围</em>。"
+              data-i18n-en="Scope and limitations, <em>stated up front</em>.">使用前，<em>先说明适用范围</em>。</h2>
+        </div>
+
+        <div class="faq">
+          <details>
+            <summary data-i18n-zh="必须配合 AI 工具开发吗？" data-i18n-en="Must I use AI tooling?">必须配合 AI 工具开发吗？</summary>
+            <p class="faq-a"
+               data-i18n-zh="不需要。它使用普通 PHP 编写，路由、实体、DAO 和模板都可以手写，也不依赖任何 AI 工具。单层结构减少的是跨文件阅读成本，对人和 AI 都适用。"
+               data-i18n-en="No. It is plain PHP: routes, entities, DAOs, and templates can all be written by hand, and no AI tooling is required. The single-layer structure reduces cross-file reading for both people and AI.">不需要。它使用普通 PHP 编写，路由、实体、DAO 和模板都可以手写，也不依赖任何 AI 工具。单层结构减少的是跨文件阅读成本，对人和 AI 都适用。</p>
+          </details>
+          <details>
+            <summary data-i18n-zh="与 Laravel 相比如何？" data-i18n-en="How does it compare to Laravel?">与 Laravel 相比如何？</summary>
+            <p class="faq-a"
+               data-i18n-zh="不是通用替代品。它面向中小型项目、快速原型和 API 服务：启动时只加载十来个核心文件，原生 PHP-FPM 即可运行，不需要 Octane / Swoole；Laravel 的容器、Eloquent、完整 Blade 和生态，适合更大、更长期的项目。"
+               data-i18n-en="It is not a general-purpose replacement. It targets small and medium projects, prototypes, and API services: startup loads about a dozen core files, native PHP-FPM is enough, and Octane or Swoole is not required. Laravel's container, Eloquent, full Blade, and ecosystem suit larger, longer-lived projects.">不是通用替代品。它面向中小型项目、快速原型和 API 服务：启动时只加载十来个核心文件，原生 PHP-FPM 即可运行，不需要 Octane / Swoole；Laravel 的容器、Eloquent、完整 Blade 和生态，适合更大、更长期的项目。</p>
+          </details>
+          <details>
+            <summary data-i18n-zh="学习成本高吗？" data-i18n-en="How much is there to learn?">学习成本高吗？</summary>
+            <p class="faq-a"
+               data-i18n-zh="一页 README 即可覆盖。路由函数、<code>input()</code>、实体与 DAO、<code>unit_of_work()</code> 都是普通的 PHP 代码。需要额外熟悉的只有 PHP-FPM 和 <code>include</code> 的加载方式。"
+               data-i18n-en="One README page covers it. Route functions, <code>input()</code>, entities and DAOs, and <code>unit_of_work()</code> are ordinary PHP. The only additional concepts are PHP-FPM and loading through <code>include</code>.">一页 README 即可覆盖。路由函数、<code>input()</code>、实体与 DAO、<code>unit_of_work()</code> 都是普通的 PHP 代码。需要额外熟悉的只有 PHP-FPM 和 <code>include</code> 的加载方式。</p>
+          </details>
+          <details>
+            <summary data-i18n-zh="部署是否复杂？" data-i18n-en="Is deployment complicated?">部署是否复杂？</summary>
+            <p class="faq-a"
+               data-i18n-zh="按普通 PHP-FPM 应用部署：nginx 根目录指向 <code>public/</code>，不需要常驻进程。仓库提供开发、测试、生产三套环境配置和部署脚本（nginx / Caddy、supervisor）。"
+               data-i18n-en="Deploy it like a normal PHP-FPM application: point nginx at <code>public/</code>; no long-running process is required. The repository includes environment configurations and deployment scripts for development, test, and production (nginx / Caddy, supervisor).">按普通 PHP-FPM 应用部署：nginx 根目录指向 <code>public/</code>，不需要常驻进程。仓库提供开发、测试、生产三套环境配置和部署脚本（nginx / Caddy、supervisor）。</p>
+          </details>
+          <details>
+            <summary data-i18n-zh="适合多大规模的项目？" data-i18n-en="How big can the project get?">适合多大规模的项目？</summary>
+            <p class="faq-a"
+               data-i18n-zh="单层 MVC 适合中小型项目、快速原型和 API 服务；超大团队、长周期、多人并行维护的复杂系统，分层和接口隔离仍然必要，这些场景更适合使用 Laravel 或 Symfony。"
+               data-i18n-en="Single-layer MVC fits small and medium projects, prototypes, and API services. Very large teams and long-lived systems maintained by many people in parallel still need layering and interface boundaries; Laravel or Symfony is the better choice there.">单层 MVC 适合中小型项目、快速原型和 API 服务；超大团队、长周期、多人并行维护的复杂系统，分层和接口隔离仍然必要，这些场景更适合使用 Laravel 或 Symfony。</p>
+          </details>
+          <details>
+            <summary data-i18n-zh="开源协议是什么？" data-i18n-en="What's the license?">开源协议是什么？</summary>
+            <p class="faq-a"
+               data-i18n-zh="MIT。可以商用、修改、分发，保留版权与许可声明即可。源码在 GitHub 上，可以提交 issue 或 PR。"
+               data-i18n-en="MIT. Commercial use, modification, and redistribution are permitted; keep the copyright and license notice. The source is on GitHub, and issues and PRs can be submitted there.">MIT。可以商用、修改、分发，保留版权与许可声明即可。源码在 GitHub 上，可以提交 issue 或 PR。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CTA ============ -->
+    <section class="section" style="padding-top: 0;">
+      <div class="container">
+        <div class="cta-band">
+          <h2 data-i18n-zh="下一个功能，<em>在一个文件里完成</em>。"
+              data-i18n-en="Your next feature, <em>completed in one file</em>.">下一个功能，<em>在一个文件里完成</em>。</h2>
+          <p data-i18n-zh="克隆仓库、启动环境，然后写下第一个 if_get。数据保存和事务提交由框架在闭包结束时自动完成。"
+             data-i18n-en="Clone the repository, start the environment, and write your first if_get. Data persistence and the transaction commit are handled automatically when the closure ends.">克隆仓库、启动环境，然后写下第一个 if_get。数据保存和事务提交由框架在闭包结束时自动完成。</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+              <span data-i18n-zh="去 GitHub 看源码" data-i18n-en="View the source">去 GitHub 看源码</span>
+            </a>
+            <a class="btn btn-ghost" href="#start" data-i18n-zh="查看上手步骤" data-i18n-en="View setup steps">查看上手步骤</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span data-i18n-zh="© 2026 php-vibe-coding-frame · 面向 Vibe Coding 的单层 MVC PHP 框架 · MIT 开源" data-i18n-en="© 2026 php-vibe-coding-frame · A single-layer MVC PHP framework for Vibe Coding · MIT">© 2026 php-vibe-coding-frame · 面向 Vibe Coding 的单层 MVC PHP 框架 · MIT 开源</span>
+      <span>
+        <a href="../../" data-i18n-zh="所有工具" data-i18n-en="All tools">所有工具</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/smarty-kiki/php-vibe-coding-frame" target="_blank" rel="noopener">GitHub</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/i18n.js"></script>
+  <script src="../../assets/js/hero-gl.js"></script>
+  <script>
+  /* 多个光标一起构建同一个文件：向 [data-pv] 依次落点、框选、揭开。
+     默认全部可见——脚本只在允许动效时才把它们藏起来再逐个放出，
+     所以无 JS / 无动效偏好 / 小屏时始终是完整的成品画面。 */
+  (function () {
+    'use strict';
+
+    var stage = document.getElementById('pf-stage');
+    if (!stage) return;
+
+    var overlay = document.getElementById('pf-cursors');
+    var replay = document.getElementById('pf-replay');
+    var doneEl = document.getElementById('pf-done');
+    var totalEl = document.getElementById('pf-total');
+    var barEl = document.getElementById('pf-bar');
+    var targets = Array.prototype.slice.call(stage.querySelectorAll('[data-pv]'));
+    var TOTAL = targets.length;
+
+    totalEl.textContent = TOTAL;
+    doneEl.textContent = TOTAL;
+    barEl.style.width = '100%';
+
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || window.innerWidth < 640) return;
+
+    var AGENTS = [
+      { name: 'route', color: '#8b5cf6' },
+      { name: 'input', color: '#db2777' },
+      { name: 'uow', color: '#0e7490' },
+      { name: 'json', color: '#c2410c' }
+    ];
+    var MOVE = 340;
+    var DWELL = 300;
+    var GAP = 45;
+
+    var run = 0;
+    var ptr = 0;
+    var done = 0;
+
+    function wait(ms) {
+      return new Promise(function (resolve) { setTimeout(resolve, ms); });
+    }
+
+    function localRect(rect) {
+      var sr = stage.getBoundingClientRect();
+      return {
+        left: rect.left - sr.left,
+        top: rect.top - sr.top,
+        width: rect.width,
+        height: rect.height
+      };
+    }
+
+    function moveTo(cur, x, y, duration) {
+      cur.el.style.transition = 'opacity .25s ease, transform ' + duration + 'ms cubic-bezier(.25,.9,.25,1)';
+      cur.el.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+    }
+
+    function ripple(x, y, color) {
+      var d = document.createElement('div');
+      d.className = 'pf-rip';
+      d.style.left = x + 'px';
+      d.style.top = y + 'px';
+      d.style.borderColor = color;
+      overlay.appendChild(d);
+      setTimeout(function () { d.remove(); }, 620);
+    }
+
+    function boxFor(r, color, tag) {
+      var pad = 3;
+      var box = document.createElement('div');
+      box.className = 'pf-box';
+      box.style.left = (r.left - pad) + 'px';
+      box.style.top = (r.top - pad) + 'px';
+      box.style.width = (r.width + pad * 2) + 'px';
+      box.style.height = (r.height + pad * 2) + 'px';
+      box.style.borderColor = color;
+
+      if (tag) {
+        var label = document.createElement('b');
+        label.className = 'pf-dim' + (r.top < 20 ? ' inside' : '');
+        label.style.background = color;
+        label.textContent = tag;
+        box.appendChild(label);
+      }
+
+      ['tl', 'tr', 'bl', 'br'].forEach(function (pos) {
+        var h = document.createElement('i');
+        h.className = 'pf-hd ' + pos;
+        box.appendChild(h);
+      });
+
+      overlay.appendChild(box);
+      requestAnimationFrame(function () { box.classList.add('in'); });
+      return box;
+    }
+
+    function marquee(r) {
+      var pad = 8;
+      var m = document.createElement('div');
+      m.className = 'pf-mq';
+      m.style.left = (r.left - pad) + 'px';
+      m.style.top = (r.top - pad) + 'px';
+      m.style.width = '0px';
+      m.style.height = '0px';
+      overlay.appendChild(m);
+      requestAnimationFrame(function () {
+        m.style.width = (r.width + pad * 2) + 'px';
+        m.style.height = (r.height + pad * 2) + 'px';
+      });
+      setTimeout(function () {
+        m.classList.add('out');
+        setTimeout(function () { m.remove(); }, 460);
+      }, 680);
+    }
+
+    function spawnCursors() {
+      overlay.innerHTML = '';
+      var w = stage.clientWidth;
+      var h = stage.clientHeight;
+      return AGENTS.map(function (agent, i) {
+        var el = document.createElement('div');
+        el.className = 'pf-cur';
+        el.innerHTML =
+          '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' +
+            '<path d="M4 2.4 L20.2 11.2 L11.8 12.8 L8.6 21 Z" fill="' + agent.color + '" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>' +
+          '</svg>' +
+          '<b style="background:' + agent.color + '">' + agent.name + '</b>';
+        el.style.transform = 'translate(' + (w * (0.14 + i * 0.22)) + 'px, ' + (h - 64 - (i % 2) * 20) + 'px)';
+        overlay.appendChild(el);
+        return { el: el, color: agent.color };
+      });
+    }
+
+    async function lane(cur, my) {
+      while (my === run && ptr < targets.length) {
+        var el = targets[ptr++];
+        var r = localRect(el.getBoundingClientRect());
+        if (r.width < 2 || r.height < 2) {
+          el.classList.add('rv');
+          continue;
+        }
+
+        var tx = r.left + Math.max(10, Math.min(r.width - 14, r.width * (0.3 + Math.random() * 0.4)));
+        var ty = r.top + r.height * (0.4 + Math.random() * 0.4);
+
+        moveTo(cur, tx, ty, MOVE);
+        await wait(MOVE * 0.8);
+        if (my !== run) return;
+
+        ripple(tx, ty, cur.color);
+        var box = boxFor(r, cur.color, el.getAttribute('data-pv-tag') || '');
+        await wait(80);
+        if (my !== run) { box.remove(); return; }
+
+        el.classList.add('rv');
+        done++;
+        doneEl.textContent = String(done);
+        barEl.style.width = ((done / TOTAL) * 100).toFixed(1) + '%';
+
+        await wait(DWELL);
+        box.classList.add('out');
+        setTimeout(function () { box.remove(); }, 460);
+        await wait(GAP);
+      }
+    }
+
+    function start() {
+      var my = ++run;
+      overlay.innerHTML = '';
+      targets.forEach(function (el) { el.classList.remove('rv'); });
+      stage.classList.remove('is-built');
+      stage.classList.add('is-building');
+      done = 0;
+      ptr = 0;
+      doneEl.textContent = '0';
+      barEl.style.width = '0%';
+
+      var watchdog = setTimeout(function () {
+        if (my !== run || done >= TOTAL) return;
+        run++;
+        targets.forEach(function (el) { el.classList.add('rv'); });
+        done = TOTAL;
+        doneEl.textContent = TOTAL;
+        barEl.style.width = '100%';
+        stage.classList.add('is-built');
+        overlay.innerHTML = '';
+      }, 12000);
+
+      var cursors = spawnCursors();
+      var editor = stage.querySelector('.pf-editor');
+
+      return wait(80).then(function () {
+        if (my !== run) return;
+        cursors.forEach(function (c) { c.el.classList.add('live'); });
+        return wait(320);
+      }).then(function () {
+        if (my !== run) return;
+        var er = localRect(editor.getBoundingClientRect());
+        moveTo(cursors[0], er.left + er.width * 0.42, er.top + 22, 300);
+        return wait(310);
+      }).then(function () {
+        if (my !== run) return;
+        marquee(localRect(editor.getBoundingClientRect()));
+        return wait(380);
+      }).then(function () {
+        return Promise.all(cursors.map(function (c) { return lane(c, my); }));
+      }).then(function () {
+        if (my !== run) return;
+        clearTimeout(watchdog);
+        var w = stage.clientWidth;
+        var h = stage.clientHeight;
+        cursors.forEach(function (c, i) {
+          setTimeout(function () {
+            if (my !== run) return;
+            moveTo(c, 36 + Math.random() * Math.max(40, w - 100), 40 + Math.random() * Math.max(40, h - 120), 800);
+          }, 60 + i * 90);
+        });
+        return wait(820);
+      }).then(function () {
+        if (my !== run) return;
+        cursors.forEach(function (c) { c.el.classList.add('out'); });
+        stage.classList.add('is-built');
+      }).catch(function () {
+        clearTimeout(watchdog);
+        targets.forEach(function (el) { el.classList.add('rv'); });
+        doneEl.textContent = TOTAL;
+        barEl.style.width = '100%';
+        stage.classList.add('is-built');
+        overlay.innerHTML = '';
+      });
+    }
+
+    replay.addEventListener('click', function () {
+      if (!stage.classList.contains('is-built')) return;
+      start();
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', start);
+    } else {
+      start();
+    }
+  })();
+  </script>
+</body>
+</html>

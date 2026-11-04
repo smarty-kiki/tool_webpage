@@ -21,8 +21,8 @@ tool_webpage/
 │   │   │   └── index.html            # 研和讨介绍页（网页产品，跳转即用）
 │   │   ├── news/
 │   │   │   └── index.html            # 纽斯（新闻知识库）介绍页（Agent Skill，引导装进智能体）
-│   │   ├── staffdeck/
-│   │   │   └── index.html            # StaffDeck 企业级升级版介绍页（基于 OpenBMB 的 StaffDeck，四平台安装包入口）
+│   │   ├── php-vibe-coding-frame/
+│   │   │   └── index.html            # php-vibe-coding-frame 介绍页（单层 MVC PHP 框架，MIT 开源，引导去 GitHub 看源码）
 │   │   ├── kiki/
 │   │   │   └── index.html            # Kiki 介绍页（macOS 菜单栏中文助手，下载引导）
 │   │   ├── laya-server/
@@ -47,7 +47,7 @@ tool_webpage/
     └── after_push.sh                 # 部署脚本：软链 Caddyfile 并 reload
 ```
 
-按产品类型区分 CTA：macOS 应用与跨平台应用的下载按钮统一指向各项目 GitHub 仓库的 Releases 页面（不带版本号，发新版本无需改页）；网页产品（无源码引导）直接跳转线上地址使用；Agent Skill 引导把 skill 装进自己的智能体（主 CTA 跳产品站，页面内附安装口令，无下载、无源码引导）；微信小程序（集合出发吧）不放下载按钮，CTA 指向页内小程序码，扫码直接打开；StaffDeck 页提供 macOS / Windows / Linux 四张平台卡片（企业级升级版，基于 OpenBMB 的 StaffDeck），同样统一落到本项目 Releases 页面。
+按产品类型区分 CTA：macOS 应用与跨平台应用的下载按钮统一指向各项目 GitHub 仓库的 Releases 页面（不带版本号，发新版本无需改页）；网页产品（无源码引导）直接跳转线上地址使用；Agent Skill 引导把 skill 装进自己的智能体（主 CTA 跳产品站，页面内附安装口令，无下载、无源码引导）；微信小程序（集合出发吧）不放下载按钮，CTA 指向页内小程序码，扫码直接打开；开源框架（php-vibe-coding-frame）不放下载按钮，主 CTA 指向源码仓库，页面内给克隆、起环境、写第一个路由的步骤。
 
 ## 双语机制
 
