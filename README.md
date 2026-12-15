@@ -21,6 +21,8 @@ tool_webpage/
 │   │   │   └── index.html            # 研和讨介绍页（网页产品，跳转即用）
 │   │   ├── news/
 │   │   │   └── index.html            # 纽斯（新闻知识库）介绍页（Agent Skill，引导装进智能体）
+│   │   ├── gante/
+│   │   │   └── index.html            # Gante 甘特图介绍页（网页产品 + AI Skill，引导打开站点并复制安装指令）
 │   │   ├── php-vibe-coding-frame/
 │   │   │   └── index.html            # php-vibe-coding-frame 介绍页（单层 MVC PHP 框架，MIT 开源，引导去 GitHub 看源码）
 │   │   ├── kiki/
@@ -36,7 +38,7 @@ tool_webpage/
 │   └── assets/
 │       ├── css/style.css             # 全站共享设计系统（浅色暖调；产品 mock 保持深色）
 │       ├── js/i18n.js                # 中英双语切换
-│       ├── js/hero-gl.js             # 各页 hero 的 WebGL2 动态背景（flow/queue/scan/net/wire/sop/cue/local/slot/listen 十种模式，无 WebGL 自动回退 CSS 光斑）
+│       ├── js/hero-gl.js             # 各页 hero 的 WebGL2 动态背景（flow/queue/scan/net/wire/sop/cue/local/slot/listen/gantt 十一种模式，无 WebGL 自动回退 CSS 光斑）
 │       ├── js/hero-3d.js             # 掼蛋 / 梦游两页的 three.js 3D 场景（动态 import，失败即退 CSS）
 │       ├── js/home.js                # 首页专属：卡片聚光/浮现
 │       ├── vendor/                   # three.js 固定版本（仅 3D 页面懒加载）
@@ -47,7 +49,7 @@ tool_webpage/
     └── after_push.sh                 # 部署脚本：软链 Caddyfile 并 reload
 ```
 
-按产品类型区分 CTA：macOS 应用与跨平台应用的下载按钮统一指向各项目 GitHub 仓库的 Releases 页面（不带版本号，发新版本无需改页）；网页产品（无源码引导）直接跳转线上地址使用；Agent Skill 引导把 skill 装进自己的智能体（主 CTA 跳产品站，页面内附安装口令，无下载、无源码引导）；微信小程序（集合出发吧）不放下载按钮，CTA 指向页内小程序码，扫码直接打开；开源框架（php-vibe-coding-frame）不放下载按钮，主 CTA 指向源码仓库，页面内给克隆、起环境、写第一个路由的步骤。
+按产品类型区分 CTA：macOS 应用与跨平台应用的下载按钮统一指向各项目 GitHub 仓库的 Releases 页面（不带版本号，发新版本无需改页）；网页产品（无源码引导）直接跳转线上地址使用；甘特图协作平台（gante）是网页产品 + AI Skill，主 CTA 跳线上站点，页面内附复制安装指令与三步上手；Agent Skill 引导把 skill 装进自己的智能体（主 CTA 跳产品站，页面内附安装口令，无下载、无源码引导）；微信小程序（集合出发吧）不放下载按钮，CTA 指向页内小程序码，扫码直接打开；开源框架（php-vibe-coding-frame）不放下载按钮，主 CTA 指向源码仓库，页面内给克隆、起环境、写第一个路由的步骤。
 
 ## 双语机制
 

@@ -9,7 +9,7 @@
 
    配置（canvas 的 data 属性）：
      data-engine="gl"（默认）| "three"
-     data-mode="flow"（默认）| "queue" | "scan" | "net" | "wire" | "sop" | "cue" | "local" | "slot" | "listen" —— gl 引擎
+     data-mode="flow"（默认）| "queue" | "scan" | "net" | "wire" | "sop" | "cue" | "local" | "slot" | "listen" | "gantt" —— gl 引擎
      data-scene="cards" | "nebula"                     —— three 引擎
      data-colors="#a,#b,#c"   三色品牌色，缺省从 --accent 推导
      data-speed="1"           速度倍率
@@ -55,7 +55,7 @@
   var colB = parseHex(colors[1]) || [0.369, 0.647, 0.980];   /* 蓝 */
   var colC = parseHex(colors[2]) || [0.541, 0.592, 1.000];   /* 紫 */
 
-  var MODES = { flow: 0, queue: 1, scan: 2, net: 3, wire: 4, sop: 5, cue: 6, local: 7, slot: 8, listen: 9 };
+  var MODES = { flow: 0, queue: 1, scan: 2, net: 3, wire: 4, sop: 5, cue: 6, local: 7, slot: 8, listen: 9, gantt: 10 };
   var mode = MODES[canvas.getAttribute('data-mode')] || 0;
   var speed = parseFloat(canvas.getAttribute('data-speed')) || 1;
   var dot = parseFloat(canvas.getAttribute('data-dot'));
@@ -746,6 +746,124 @@
     '    col = mix(col, mix(vec3(1.0), u_colB, 0.95), lStrike * 0.92);',     /* 删除线：红 */
     '    col = mix(col, mix(vec3(1.0), u_colA, 0.75), lRip * 0.72);',        /* 落定涟漪 */
     '    col = mix(col, vec3(1.0), halo * 0.30);',
+    '  } else if (u_mode == 10) {',
+    '    /* ---- gantt：时间线上的任务条依次推进，延期从条尾长出来；',
+    '            光点沿依赖链从上游跑到下游 ---- */',
+    '    float ut = u_time;',
+    '    vec2 wp = p + sway * 0.4;',
+    '    float ax = aspect;',
+    '',
+    '    float sLine = 0.0;',
+    '    float sBar = 0.0;',
+    '    float sEdge = 0.0;',
+    '    float sFill = 0.0;',
+    '    float sLate = 0.0;',
+    '    float sMil = 0.0;',
+    '    float sConn = 0.0;',
+    '    float sPulse = 0.0;',
+    '    vec3 barCol = vec3(0.0);',
+    '    vec3 fillCol = vec3(0.0);',
+    '    vec3 lateCol = vec3(0.0);',
+    '',
+    '    for (int i = 0; i < 4; i++) {',
+    '      float fi = float(i);',
+    '      float yc = 0.20 + fi * 0.17;',
+    '      float x0 = (0.05 + fi * 0.22) * ax;',
+    '      float x1 = (0.28 + fi * 0.22) * ax;',
+    '      float xm = (x0 + x1) * 0.5;',
+    '      float hw = (x1 - x0) * 0.5;',
+    '      float hh = 0.019;',
+    '',
+    '      /* 轨道基线 */',
+    '      float track = smoothstep(0.0016, 0.0, abs(wp.y - yc)) * smoothstep(0.0, 0.04, wp.x);',
+    '      sLine += track * 0.15;',
+    '',
+    '      /* 任务条：超椭圆圆角块 */',
+    '      float d = localDist(wp - vec2(xm, yc), vec2(hw, hh), 4.0);',
+    '      float body = 1.0 - smoothstep(-0.004, 0.004, d);',
+    '      float edge = smoothstep(0.0028, 0.0, abs(d));',
+    '',
+    '      /* 进度头沿条推进，完成后右侧长出延期尾段 */',
+    '      float ph = fract(ut / 8.0 + fi * 0.12);',
+    '      float run = smoothstep(0.05, 0.72, ph);',
+    '      float headX = mix(x0, x1, run);',
+    '      float done = 1.0 - smoothstep(headX - 0.004, headX + 0.004, wp.x);',
+    '      float lateAmt = smoothstep(0.74, 0.88, ph);',
+    '      float lw = (x1 - x0) * 0.24 * lateAmt;',
+    '      float ld = localDist(wp - vec2(x1 + lw * 0.5, yc), vec2(max(lw * 0.5, 0.004), hh * 0.82), 4.0);',
+    '      float late = (1.0 - smoothstep(-0.004, 0.004, ld)) * step(0.001, lateAmt);',
+    '',
+    '      vec3 bc = mix(u_colA, u_colC, 0.35 + 0.45 * hash(vec2(fi, 1.3)));',
+    '      sBar += body;',
+    '      sEdge += edge;',
+    '      sFill += body * done;',
+    '      sLate += late * 0.9 + edge * lateAmt * 0.45;',
+    '      barCol += bc * (body * 0.80 + edge * 0.85);',
+    '      fillCol += mix(u_colA, bc, 0.35) * body * done;',
+    '      lateCol += u_colB * (late * 0.95 + edge * lateAmt * 0.5);',
+    '    }',
+    '',
+    '    /* 今天线与里程碑竖线 */',
+    '    float today = smoothstep(0.0016, 0.0, abs(wp.x - ax * 0.58))',
+    '                * smoothstep(0.10, 0.14, wp.y) * smoothstep(0.90, 0.86, wp.y);',
+    '    float mil = smoothstep(0.0020, 0.0, abs(wp.x - ax * 0.80))',
+    '              * smoothstep(0.10, 0.14, wp.y) * smoothstep(0.90, 0.86, wp.y);',
+    '    sMil += today * 0.30 + mil * 0.55;',
+    '',
+    '    /* 依赖链光点：沿 7 段折线（任务条 + 连接段）循环奔跑 */',
+    '    float chainPhase = fract(ut / 9.0);',
+    '    float segF = chainPhase * 7.0;',
+    '    float activeSeg = min(floor(segF), 6.0);',
+    '    float segLocal = fract(segF);',
+    '    float pulseFade = smoothstep(0.0, 0.04, chainPhase) * (1.0 - smoothstep(0.96, 1.0, chainPhase));',
+    '    for (int k = 0; k < 7; k++) {',
+    '      float fk = float(k);',
+    '      float isH = 1.0 - step(0.5, mod(fk, 2.0));',
+    '      float row = isH > 0.5 ? fk * 0.5 : (fk - 1.0) * 0.5;',
+    '      float yk = 0.20 + row * 0.17;',
+    '      vec2 A;',
+    '      vec2 B;',
+    '      if (isH > 0.5) {',
+    '        A = vec2((0.05 + row * 0.22) * ax, yk);',
+    '        B = vec2((0.28 + row * 0.22) * ax, yk);',
+    '      } else {',
+    '        A = vec2((0.28 + row * 0.22) * ax, yk);',
+    '        B = vec2((0.05 + (row + 1.0) * 0.22) * ax, yk + 0.17);',
+    '      }',
+    '      if (isH < 0.5) {',
+    '        vec2 sdC = segDistQ(wp, A, B);',
+    '        sConn += smoothstep(0.0024, 0.0, sdC.x) * 0.45;',
+    '      }',
+    '      if (abs(fk - activeSeg) < 0.5) {',
+    '        vec2 pos = mix(A, B, segLocal);',
+    '        vec2 dd = wp - pos;',
+    '        sPulse += (exp(-dot(dd, dd) * 5200.0) + exp(-dot(dd, dd) * 420.0) * 0.22) * pulseFade;',
+    '      }',
+    '    }',
+    '',
+    '    float focus = 0.55 + 0.85 * halo;',
+    '    float mSoft = mix(0.42, 1.0, smoothstep(0.85, 1.35, ax));',
+    '    float lLine = clamp((sLine + sConn) * focus, 0.0, 1.0) * mSoft;',
+    '    float lBar = clamp(sBar * focus, 0.0, 1.0) * mSoft;',
+    '    float lEdge = clamp(sEdge * focus, 0.0, 1.0) * mSoft;',
+    '    float lFill = clamp(sFill * focus, 0.0, 1.0) * mSoft;',
+    '    float lLate = clamp(sLate * focus, 0.0, 1.0) * mSoft;',
+    '    float lMil = clamp(sMil * focus, 0.0, 1.0) * mSoft;',
+    '    float lPulse = clamp(sPulse * focus, 0.0, 1.0);',
+    '    vec3 cBar = barCol / max(length(barCol), 1e-4);',
+    '    vec3 cFill = fillCol / max(length(fillCol), 1e-4);',
+    '    vec3 cLate = lateCol / max(length(lateCol), 1e-4);',
+    '    density = clamp(lLine * 0.30 + lBar * 0.42 + lEdge * 0.42 + lFill * 0.62',
+    '                    + lLate * 0.72 + lMil * 0.30 + lPulse * 0.82, 0.0, 1.0);',
+    '    col = mix(col, mix(vec3(1.0), u_colC, 0.45), lLine * 0.34);',
+    '    col = mix(col, mix(vec3(1.0), cBar, 0.35), lBar * 0.30);',
+    '    col = mix(col, mix(vec3(1.0), cBar, 0.72), lEdge * 0.55);',
+    '    col = mix(col, mix(vec3(1.0), cFill, 0.82), lFill * 0.62);',
+    '    col = mix(col, mix(vec3(1.0), cLate, 0.86), lLate * 0.74);',
+    '    col = mix(col, mix(vec3(1.0), u_colC, 0.62), lMil * 0.34);',
+    '    col = mix(col, mix(vec3(1.0), u_colA, 0.55), lPulse * 0.35);',
+    '    col = mix(col, vec3(1.0), lPulse * 0.85);',
+    '    col = mix(col, vec3(1.0), halo * 0.30);',
     '  } else {',
     '    /* ---- cue：指哪打哪——光标弧线飞向目标、收缩锁定圈、点中泛起红色涟漪 ---- */',
     '    float ut = u_time;',
@@ -917,6 +1035,8 @@
   var t = 20 + Math.random() * 40; /* 随机相位：每次打开构图不同 */
   /* listen 的静态帧手挑相位（prefers-reduced-motion）：三条待办都落定、中间那条正亮着，定格也讲得完故事 */
   if (reduceMotion && mode === 9) t = 43.7;
+  /* gantt 的静态帧：前三条已推进到位，第二条正拖着延期尾段，光点落在中段 */
+  if (reduceMotion && mode === 10) t = 5.76;
   var reveal = reduceMotion ? 1 : 0;
   var last = performance.now();
 

@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-zh="Gante — 计划交给 AI，延期自动算清的甘特图协作平台" data-i18n-en="Gante — a Gantt collaboration platform where AI edits the plan and delays add up automatically">Gante — 计划交给 AI，延期自动算清的甘特图协作平台</title>
+  <meta name="description" data-i18n-zh="Gante：计划、实际、预测与依赖一屏对齐的甘特图协作平台。任务编辑交给 AI Skill 和开放 API，排期计算留在服务端；上游一延期，下游自动顺延。网页只读展示，团队看到同一份真实进度。" data-i18n-en="Gante: a Gantt collaboration platform where plan, actuals, forecast, and dependencies align in one view. Task edits go through an AI skill and open API while schedule math stays on the server — when upstream slips, downstream shifts. The web view is read-only, so everyone sees the same truth.">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/gante.svg">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <style>
+    /* ============================================================
+       Gante 页专属：可推演甘特图工作台 + 三轨说明 + 推演公式卡
+       ============================================================ */
+
+    /* -- Hero 右侧：甘特图工作台（深色产品画面） -- */
+    .gt-stage { position: relative; padding-bottom: 100px; min-width: 0; }
+
+    .gt-board {
+      --gt-label: 118px;
+      position: relative;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background:
+        radial-gradient(440px 300px at 22% -10%, rgba(42, 120, 214, 0.36), transparent 68%),
+        linear-gradient(160deg, #121a32 0%, #0c1224 66%);
+      box-shadow: 0 30px 80px rgba(18, 34, 74, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      color: #e9eefb;
+    }
+
+    .gt-head { display: flex; align-items: center; gap: 8px; padding: 13px 16px 0; }
+    .gt-dots { display: flex; gap: 5px; flex: none; margin-right: 2px; }
+    .gt-dots i { width: 8px; height: 8px; border-radius: 50%; background: #ff5f57; }
+    .gt-dots i:nth-child(2) { background: #febc2e; }
+    .gt-dots i:nth-child(3) { background: #28c840; }
+    .gt-title { font-size: 12px; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gt-mode {
+      margin-left: auto;
+      flex: none;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #8fb8ff;
+      background: rgba(94, 165, 250, 0.14);
+      border: 1px solid rgba(94, 165, 250, 0.32);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+
+    .gt-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 16px 10px; flex-wrap: wrap; }
+    .gt-finish { display: flex; align-items: baseline; gap: 7px; }
+    .gt-finish-label { font-size: 10px; color: #7f8dab; }
+    .gt-finish-date {
+      display: inline-block;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #f2f6ff;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .gt-finish-delta {
+      font-size: 10px;
+      font-weight: 800;
+      color: #ff9a92;
+      background: rgba(240, 101, 90, 0.16);
+      border: 1px solid rgba(240, 101, 90, 0.36);
+      border-radius: 999px;
+      padding: 1px 7px;
+      white-space: nowrap;
+    }
+    .gt-legend { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; font-size: 9.5px; color: #8b97b5; }
+    .gt-legend span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .gt-swatch { width: 12px; height: 4px; border-radius: 2px; display: inline-block; flex: none; }
+    .gt-swatch.is-plan { background: rgba(255, 255, 255, 0.24); }
+    .gt-swatch.is-forecast { background: #5ea5fa; }
+    .gt-swatch.is-delay { background: #f0655a; }
+
+    .gt-chart { position: relative; }
+    .gt-ruler {
+      display: grid;
+      grid-template-columns: var(--gt-label) 1fr;
+      gap: 12px;
+      align-items: center;
+      height: 40px;
+      padding: 0 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .gt-ruler-label { font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #6f7c9a; }
+    .gt-ruler-track { position: relative; height: 40px; }
+    .gt-ruler-track > span {
+      position: absolute;
+      bottom: 3px;
+      transform: translateX(-50%);
+      font-size: 8.5px;
+      color: #7b88a6;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .gt-ruler-track > span.is-first { transform: none; }
+    .gt-ruler-track > span.is-last { transform: translateX(-100%); }
+    .gt-today-chip {
+      position: absolute;
+      top: 2px;
+      transform: translateX(-50%);
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #0c1224;
+      background: #e8eefb;
+      border-radius: 4px;
+      padding: 1px 5px;
+      white-space: nowrap;
+      z-index: 2;
+    }
+    .gt-ms-label {
+      position: absolute;
+      top: 2px;
+      transform: translateX(-50%);
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #fff;
+      background: #7c5cff;
+      border-radius: 4px;
+      padding: 1px 6px;
+      white-space: nowrap;
+      z-index: 2;
+      box-shadow: 0 2px 8px rgba(124, 92, 255, 0.45);
+    }
+
+    .gt-row {
+      display: grid;
+      grid-template-columns: var(--gt-label) 1fr;
+      gap: 12px;
+      align-items: center;
+      height: 48px;
+      padding: 0 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .gt-label { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .gt-name { font-size: 11px; font-weight: 650; color: #e6ecfa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gt-sub { display: flex; align-items: center; gap: 4px; font-size: 9px; color: #8b97b5; white-space: nowrap; }
+    .gt-av {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-style: normal;
+      font-size: 7.5px;
+      font-weight: 800;
+      color: #0c1224;
+      background: var(--av, #5ea5fa);
+    }
+    .gt-delta {
+      margin-left: 2px;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #ff9a92;
+      background: rgba(240, 101, 90, 0.16);
+      border: 1px solid rgba(240, 101, 90, 0.32);
+      border-radius: 999px;
+      padding: 0 4px;
+      line-height: 1.5;
+    }
+
+    .gt-track {
+      position: relative;
+      height: 48px;
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+      background-size: 16.667% 100%;
+    }
+    .gt-plan { position: absolute; top: 9px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.17); }
+    .gt-bar {
+      position: absolute;
+      top: 22px;
+      height: 15px;
+      border-radius: 999px;
+      background: rgba(94, 165, 250, 0.18);
+      border: 1px solid rgba(94, 165, 250, 0.58);
+      z-index: 1;
+    }
+    .gt-bar-todo { background: rgba(94, 165, 250, 0.09); border: 1.5px dashed rgba(94, 165, 250, 0.55); }
+    .gt-bar-done { background: rgba(61, 220, 151, 0.16); border-color: rgba(61, 220, 151, 0.58); }
+    .gt-profit {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4f8ff7, #7c5cff);
+      display: block;
+    }
+    .gt-bar-done .gt-profit { background: linear-gradient(90deg, #2fbf88, #3ddc97); }
+    .gt-plabel {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 8px;
+      font-weight: 800;
+      color: #eef4ff;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      z-index: 2;
+    }
+    .gt-bar-doing .gt-plabel { left: calc(45% + 5px); }
+    .gt-bar-done .gt-plabel { right: 5px; }
+    .gt-delay {
+      position: absolute;
+      top: 22px;
+      height: 15px;
+      border-radius: 999px;
+      background: repeating-linear-gradient(135deg, rgba(240, 101, 90, 0.36) 0 3px, rgba(240, 101, 90, 0.17) 3px 6px);
+      border: 1px solid rgba(255, 120, 110, 0.58);
+      z-index: 2;
+    }
+
+    .gt-overlay {
+      position: absolute;
+      top: 40px;
+      bottom: 0;
+      left: calc(16px + var(--gt-label) + 12px);
+      right: 16px;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .gt-today-line { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(232, 238, 251, 0.4); }
+    .gt-today-line::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -2px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #e8eefb;
+    }
+    .gt-ms-line { position: absolute; top: 0; bottom: 0; width: 1.5px; background: rgba(124, 92, 255, 0.72); }
+    .gt-ms-line::before {
+      content: "";
+      position: absolute;
+      top: -2px;
+      left: -3.25px;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: #9b82ff;
+      transform: rotate(45deg);
+    }
+    .gt-arrows { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .gt-arrow-path { fill: none; stroke: #5f6c8c; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+    .gt-arrow-path.is-hot { stroke: #f0655a; stroke-width: 1.45; }
+    .gt-arrow-path.is-warm { stroke: #f0a35a; stroke-width: 1.35; }
+    .gt-arrow-head { fill: #5f6c8c; }
+    .gt-arrow-head.is-hot { fill: #f0655a; }
+    .gt-arrow-head.is-warm { fill: #f0a35a; }
+    .gt-arrow-dot { fill: #8494b8; }
+    .gt-arrow-dot.is-hot { fill: #f0655a; }
+    .gt-arrow-dot.is-warm { fill: #f0a35a; }
+
+    .gt-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 10px;
+      color: #93a0be;
+      background: rgba(255, 255, 255, 0.018);
+    }
+    .gt-foot-note { color: #ffb0a8; font-weight: 600; min-width: 0; }
+    .gt-foot-by { flex: none; color: #6f7c9a; white-space: nowrap; }
+
+    /* -- 浮在画板左下的 AI 指令卡 -- */
+    .gt-ai {
+      position: absolute;
+      left: -14px;
+      bottom: 4px;
+      width: min(264px, 86%);
+      z-index: 5;
+      padding: 12px 14px 11px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid rgba(42, 120, 214, 0.2);
+      box-shadow: 0 22px 54px rgba(24, 46, 96, 0.2), 0 2px 8px rgba(24, 46, 96, 0.06);
+      color: #1b2438;
+    }
+    .gt-ai-head { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; color: #2a78d6; margin-bottom: 5px; }
+    .gt-ai-spark { color: #4f6bed; }
+    .gt-ai-text { font-size: 12.5px; font-weight: 600; line-height: 1.5; margin-bottom: 8px; color: #1e293b; }
+    .gt-ai-result {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0f7a58;
+      background: #eaf9f2;
+      border-radius: 8px;
+      padding: 5px 8px;
+    }
+    .gt-ai-dot { width: 6px; height: 6px; border-radius: 50%; background: #1bb67c; flex: none; box-shadow: 0 0 0 3px rgba(27, 182, 124, 0.16); }
+
+    .gt-replay {
+      position: absolute;
+      right: 6px;
+      bottom: 14px;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.25s ease, visibility 0.25s, color 0.15s, border-color 0.15s;
+      box-shadow: 0 6px 18px rgba(70, 53, 25, 0.08);
+    }
+    .gt-replay svg { width: 12px; height: 12px; }
+    .gt-replay:hover { color: var(--text); border-color: rgba(30, 24, 12, 0.24); }
+    .gt-stage.is-done .gt-replay { visibility: visible; opacity: 1; }
+
+    .gt-finish-date.is-pop { animation: gt-pop 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    @keyframes gt-pop {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.16); color: #8fb8ff; }
+      100% { transform: scale(1); }
+    }
+
+    /* 推演动画用的过渡（只在 JS 起播时启用） */
+    .gt-stage.is-anim .gt-bar,
+    .gt-stage.is-anim .gt-delay,
+    .gt-stage.is-anim .gt-ms-line,
+    .gt-stage.is-anim .gt-ms-label,
+    .gt-stage.is-anim .gt-finish-delta { transition: left 0.62s cubic-bezier(0.2, 0.7, 0.2, 1), width 0.62s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.35s ease; }
+    .gt-delta { transition: opacity 0.3s ease; }
+    .gt-stage.is-reset .gt-bar,
+    .gt-stage.is-reset .gt-delay,
+    .gt-stage.is-reset .gt-ms-line,
+    .gt-stage.is-reset .gt-ms-label,
+    .gt-stage.is-reset .gt-finish-delta,
+    .gt-stage.is-reset .gt-delta { transition: none !important; }
+
+    /* ============================================================
+       正文：三轨说明 / 推演公式 / 指令盒 / 积分
+       ============================================================ */
+    .gt-tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .gt-key {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .gt-key-bar { height: 7px; border-radius: 999px; margin-bottom: 13px; }
+    .gt-key-bar.is-plan { background: rgba(30, 24, 12, 0.16); }
+    .gt-key-bar.is-forecast { background: linear-gradient(90deg, #4f8ff7, #7c5cff); }
+    .gt-key-bar.is-delay { background: repeating-linear-gradient(135deg, rgba(208, 59, 59, 0.55) 0 4px, rgba(208, 59, 59, 0.24) 4px 8px); }
+    .gt-key-bar.is-ms { background: #7c5cff; width: 3px; height: 20px; margin: 0 auto 10px; border-radius: 2px; box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.14); }
+    .gt-key h3 { font-size: 15px; font-weight: 800; margin-bottom: 5px; }
+    .gt-key p { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+
+    .gt-calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .gt-calc-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 8px 28px rgba(70, 53, 25, 0.05);
+    }
+    .gt-calc-num { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; color: var(--accent-ink); margin-bottom: 8px; }
+    .gt-calc-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    .gt-calc-card p { color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .gt-calc-vis {
+      margin-top: 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px 11px;
+    }
+    .gt-vis-track { position: relative; height: 26px; }
+    .gt-vis-plan { position: absolute; left: 0; top: 6px; width: 56%; height: 5px; border-radius: 999px; background: rgba(30, 24, 12, 0.16); }
+    .gt-vis-fore { position: absolute; left: 0; top: 15px; width: 78%; height: 10px; border-radius: 999px; background: rgba(42, 120, 214, 0.18); border: 1px solid rgba(42, 120, 214, 0.5); }
+    .gt-vis-fill { position: absolute; left: 0; top: 15px; width: 35%; height: 10px; border-radius: 999px; background: linear-gradient(90deg, #4f8ff7, #7c5cff); }
+    .gt-vis-late { position: absolute; left: 56%; top: 15px; width: 22%; height: 10px; border-radius: 0 999px 999px 0; background: repeating-linear-gradient(135deg, rgba(208, 59, 59, 0.5) 0 3px, rgba(208, 59, 59, 0.2) 3px 6px); border-top: 2px solid rgba(208, 59, 59, 0.7); }
+    .gt-vis-late.is-full { left: 56%; width: 28%; border-radius: 999px; }
+    .gt-vis-late.is-zero { left: 46%; width: 32%; border-radius: 999px; }
+    .gt-vis-legend { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .gt-vis-legend em { font-style: normal; color: #b23c3c; font-weight: 700; }
+    .gt-vis-chain { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 11.5px; }
+    .gt-vis-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 8px; background: var(--card); border: 1px solid var(--border); font-weight: 600; color: var(--text); white-space: nowrap; }
+    .gt-vis-chip em { font-style: normal; color: #b23c3c; font-weight: 800; }
+    .gt-vis-arrow { color: var(--accent-ink); font-weight: 800; }
+    .gt-vis-final { margin-top: 9px; font-size: 11.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .gt-vis-final b { color: var(--accent-ink); font-weight: 800; }
+
+    .gt-cmd {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 32px color-mix(in srgb, var(--accent) 8%, transparent);
+    }
+    .gt-cmd-body { flex: 1 1 320px; min-width: 0; }
+    .gt-cmd-label { display: flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: 8px; }
+    .gt-cmd-code {
+      display: block;
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.75;
+      color: #1e293b;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      word-break: break-all;
+    }
+    .gt-cmd-code .url { color: var(--accent-ink); font-weight: 700; }
+
+    .gt-pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+    .gt-price {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+    }
+    .gt-price-value { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; color: var(--accent-ink); margin-bottom: 4px; line-height: 1.3; }
+    .gt-price-value small { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 3px; }
+    .gt-price-label { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .gt-price-note { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+    .gt-price-hint { text-align: center; color: var(--muted); font-size: 13.5px; margin-top: 18px; }
+
+    .gt-copy .gt-copy-label { display: inline; }
+
+    /* ============================================================
+       响应式
+       ============================================================ */
+    @media (max-width: 920px) {
+      .gt-stage { max-width: 560px; margin: 0 auto; }
+    }
+    @media (max-width: 560px) {
+      .gt-board { --gt-label: 92px; }
+      .gt-head { padding: 12px 12px 0; }
+      .gt-meta { padding: 10px 12px 9px; }
+      .gt-ruler, .gt-row { padding: 0 12px; gap: 8px; }
+      .gt-ruler-track > span:nth-child(2),
+      .gt-ruler-track > span:nth-child(4),
+      .gt-ruler-track > span:nth-child(6) { display: none; }
+      .gt-name { font-size: 10px; }
+      .gt-sub { font-size: 8.5px; }
+      .gt-overlay { left: calc(12px + var(--gt-label) + 8px); right: 12px; }
+      .gt-finish-date { font-size: 17px; }
+      .gt-legend { justify-content: flex-start; }
+      .gt-foot { padding: 9px 12px; flex-wrap: wrap; gap: 4px; }
+      .gt-ai { left: 0; width: min(252px, 92%); }
+      .gt-replay { right: 2px; bottom: 10px; }
+      .gt-stage { padding-bottom: 118px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .gt-finish-date.is-pop { animation: none; }
+    }
+  </style>
+</head>
+<body style="--accent: #2a78d6; --btn-text: #ffffff;">
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="back-link" href="../../">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        <span data-i18n-zh="全部工具" data-i18n-en="All tools">全部工具</span>
+      </a>
+      <div class="nav-right">
+        <a class="btn btn-primary btn-sm" href="https://gante.yao-yang.cn/" target="_blank" rel="noopener">
+          <span data-i18n-zh="打开 Gante" data-i18n-en="Open Gante">打开 Gante</span>
+        </a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============ Hero ============ -->
+    <section class="hero">
+      <canvas id="hero-gl" aria-hidden="true"
+              data-mode="gantt" data-colors="#2a78d6,#f0655a,#7c5cff"></canvas>
+      <div class="container hero-inner">
+
+        <div class="hero-copy">
+          <div class="hero-app">
+            <img src="../../assets/img/gante.svg" alt="Gante">
+            <div>
+              <div class="hero-app-name">Gante</div>
+              <div class="hero-app-cat" data-i18n-zh="甘特图项目协作 · 计划、实际与依赖一屏对齐" data-i18n-en="Gantt project collaboration · plan, actuals &amp; dependencies in one view">甘特图项目协作 · 计划、实际与依赖一屏对齐</div>
+            </div>
+          </div>
+          <h1 class="hero-title"
+              data-i18n-zh="计划交给 AI，<br><em>延期自动算清。</em>"
+              data-i18n-en="Hand the plan to AI.<br><em>Delays add up themselves.</em>">计划交给 AI，<br><em>延期自动算清。</em></h1>
+          <p class="hero-sub"
+             data-i18n-zh="Gante 把任务编辑交给 AI Skill 和开放 API，把排期计算留在服务端。计划、实际、预测与依赖在同一条时间线上推演——上游一延期，下游自动顺延。网页只读展示，团队看到的永远是同一份真实进度。"
+             data-i18n-en="Gante hands task editing to an AI skill and an open API, while schedule math stays on the server. Plan, actuals, forecast, and dependencies play out on one timeline — when upstream slips, downstream shifts automatically. The web view is read-only, so the whole team always sees the same truth.">Gante 把任务编辑交给 AI Skill 和开放 API，把排期计算留在服务端。计划、实际、预测与依赖在同一条时间线上推演——上游一延期，下游自动顺延。网页只读展示，团队看到的永远是同一份真实进度。</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="https://gante.yao-yang.cn/" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>
+              <span data-i18n-zh="打开 Gante" data-i18n-en="Open Gante">打开 Gante</span>
+            </a>
+            <button class="btn btn-ghost gt-copy" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="gt-copy-label" data-i18n-zh="复制 Agent 安装指令" data-i18n-en="Copy agent install prompt">复制 Agent 安装指令</span>
+            </button>
+          </div>
+          <div class="facts">
+            <span class="fact" data-i18n-zh="AI Skill 一句话接入" data-i18n-en="One-line AI skill install">AI Skill 一句话接入</span>
+            <span class="fact" data-i18n-zh="延期沿依赖传导" data-i18n-en="Delays cascade down dependencies">延期沿依赖传导</span>
+            <span class="fact" data-i18n-zh="计划 · 实际 · 预测三轨对齐" data-i18n-en="Plan · actual · forecast aligned">计划 · 实际 · 预测三轨对齐</span>
+            <span class="fact" data-i18n-zh="日历与待办订阅" data-i18n-en="Calendar &amp; to-do feeds">日历与待办订阅</span>
+          </div>
+        </div>
+
+        <!-- Hero 右侧：可推演的甘特图工作台（纯装饰，默认展示最终推演结果） -->
+        <div class="gt-stage" id="gt-stage" aria-hidden="true">
+          <div class="gt-board">
+            <div class="gt-head">
+              <span class="gt-dots"><i></i><i></i><i></i></span>
+              <span class="gt-title" data-i18n-zh="产品发布计划" data-i18n-en="Product launch plan">产品发布计划</span>
+              <span class="gt-mode" data-i18n-zh="只读 · 自动推演" data-i18n-en="Read-only · live forecast">只读 · 自动推演</span>
+            </div>
+            <div class="gt-meta">
+              <div class="gt-finish">
+                <span class="gt-finish-label" data-i18n-zh="项目预计完成" data-i18n-en="Projected finish">项目预计完成</span>
+                <strong class="gt-finish-date" id="gt-finish-date">12/15</strong>
+                <span class="gt-finish-delta" id="gt-finish-delta" data-i18n-zh="+2 天" data-i18n-en="+2 days">+2 天</span>
+              </div>
+              <div class="gt-legend">
+                <span><i class="gt-swatch is-plan"></i><span data-i18n-zh="计划" data-i18n-en="Plan">计划</span></span>
+                <span><i class="gt-swatch is-forecast"></i><span data-i18n-zh="实际 / 预测" data-i18n-en="Actual / forecast">实际 / 预测</span></span>
+                <span><i class="gt-swatch is-delay"></i><span data-i18n-zh="延期" data-i18n-en="Delay">延期</span></span>
+              </div>
+            </div>
+
+            <div class="gt-chart">
+              <div class="gt-ruler">
+                <div class="gt-ruler-label" data-i18n-zh="任务" data-i18n-en="Task">任务</div>
+                <div class="gt-ruler-track">
+                  <span class="is-first" style="left:0%;">11/23</span>
+                  <span style="left:16.7%;">11/27</span>
+                  <span style="left:33.3%;">12/01</span>
+                  <span style="left:50%;">12/05</span>
+                  <span style="left:66.7%;">12/09</span>
+                  <span style="left:83.3%;">12/13</span>
+                  <span class="is-last" style="left:100%;">12/17</span>
+                  <b class="gt-today-chip" style="left:25%;" data-i18n-zh="今天" data-i18n-en="Today">今天</b>
+                  <b class="gt-ms-label" id="gt-ms-label" style="left:91.7%;" data-i18n-zh="发布 Beta" data-i18n-en="Beta launch">发布 Beta</b>
+                </div>
+              </div>
+
+              <div class="gt-rows">
+                <div class="gt-row" data-task="t1">
+                  <div class="gt-label">
+                    <span class="gt-name" data-i18n-zh="需求设计与评审" data-i18n-en="Design &amp; review">需求设计与评审</span>
+                    <span class="gt-sub">
+                      <i class="gt-av" style="--av:#3ddc97;">林</i>
+                      <span data-i18n-zh="已完成" data-i18n-en="Done">已完成</span>
+                    </span>
+                  </div>
+                  <div class="gt-track">
+                    <div class="gt-plan" style="left:0%; width:16.7%;"></div>
+                    <div class="gt-bar gt-bar-done" style="left:0%; width:16.7%;">
+                      <i class="gt-profit" style="width:100%;"></i>
+                      <span class="gt-plabel">100%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="gt-row" data-task="t2">
+                  <div class="gt-label">
+                    <span class="gt-name" data-i18n-zh="接口开发" data-i18n-en="API development">接口开发</span>
+                    <span class="gt-sub">
+                      <i class="gt-av" style="--av:#5ea5fa;">王</i>
+                      <span data-i18n-zh="进行中 45%" data-i18n-en="In progress 45%">进行中 45%</span>
+                      <span class="gt-delta" data-delta="t2" data-i18n-zh="+2 天" data-i18n-en="+2 days">+2 天</span>
+                    </span>
+                  </div>
+                  <div class="gt-track">
+                    <div class="gt-plan" style="left:20.8%; width:20.8%;"></div>
+                    <div class="gt-delay" data-delay="t2" style="left:41.7%; width:8.3%;"></div>
+                    <div class="gt-bar gt-bar-doing" data-bar="t2" style="left:20.8%; width:29.2%;">
+                      <i class="gt-profit" style="width:45%;"></i>
+                      <span class="gt-plabel">45%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="gt-row" data-task="t3">
+                  <div class="gt-label">
+                    <span class="gt-name" data-i18n-zh="小程序联调" data-i18n-en="Mini program integration">小程序联调</span>
+                    <span class="gt-sub">
+                      <i class="gt-av" style="--av:#8a97ff;">王</i>
+                      <span data-i18n-zh="待办" data-i18n-en="To do">待办</span>
+                      <span class="gt-delta" data-delta="t3" data-i18n-zh="+2 天" data-i18n-en="+2 days">+2 天</span>
+                    </span>
+                  </div>
+                  <div class="gt-track">
+                    <div class="gt-plan" style="left:41.7%; width:20.8%;"></div>
+                    <div class="gt-delay" data-delay="t3" style="left:62.5%; width:8.3%;"></div>
+                    <div class="gt-bar gt-bar-todo" data-bar="t3" style="left:50%; width:20.8%;"></div>
+                  </div>
+                </div>
+
+                <div class="gt-row" data-task="t4">
+                  <div class="gt-label">
+                    <span class="gt-name" data-i18n-zh="上线评审" data-i18n-en="Launch review">上线评审</span>
+                    <span class="gt-sub">
+                      <i class="gt-av" style="--av:#ffb26b;">陈</i>
+                      <span data-i18n-zh="待办" data-i18n-en="To do">待办</span>
+                      <span class="gt-delta" data-delta="t4" data-i18n-zh="+2 天" data-i18n-en="+2 days">+2 天</span>
+                    </span>
+                  </div>
+                  <div class="gt-track">
+                    <div class="gt-plan" style="left:62.5%; width:16.7%;"></div>
+                    <div class="gt-delay" data-delay="t4" style="left:79.2%; width:8.3%;"></div>
+                    <div class="gt-bar gt-bar-todo" data-bar="t4" style="left:70.8%; width:16.7%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="gt-overlay" id="gt-overlay">
+                <span class="gt-today-line" style="left:25%;"></span>
+                <span class="gt-ms-line" id="gt-ms-line" style="left:91.7%;"></span>
+                <svg class="gt-arrows" id="gt-arrows" aria-hidden="true"></svg>
+              </div>
+            </div>
+
+            <div class="gt-foot">
+              <span class="gt-foot-note" id="gt-foot-note" data-i18n-zh="接口开发延期 2 天，下游任务已自动顺延" data-i18n-en="API development slipped 2 days — downstream tasks moved automatically">接口开发延期 2 天，下游任务已自动顺延</span>
+              <span class="gt-foot-by" data-i18n-zh="AI 刚刚更新" data-i18n-en="Updated by AI just now">AI 刚刚更新</span>
+            </div>
+          </div>
+
+          <div class="gt-ai">
+            <div class="gt-ai-head"><span class="gt-ai-spark">✦</span><span data-i18n-zh="AI 指令" data-i18n-en="AI command">AI 指令</span></div>
+            <p class="gt-ai-text" data-i18n-zh="把「接口开发」标记为进行中，进度 45%" data-i18n-en="Mark &ldquo;API development&rdquo; in progress, 45% done">把「接口开发」标记为进行中，进度 45%</p>
+            <div class="gt-ai-result"><span class="gt-ai-dot"></span><span data-i18n-zh="已更新 · 下游顺延 +2 天" data-i18n-en="Updated · downstream +2 days">已更新 · 下游顺延 +2 天</span></div>
+          </div>
+
+          <button class="gt-replay" id="gt-replay" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><polyline points="20 4 20 11 13 11"/></svg>
+            <span data-i18n-zh="重播推演" data-i18n-en="Replay forecast">重播推演</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ 为什么 ============ -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n-zh="为什么" data-i18n-en="Why">为什么</span>
+          <h2 class="section-title"
+              data-i18n-zh="计划总在变，<br>甘特图却永远<em>慢半拍</em>。"
+              data-i18n-en="Plans change all the time.<br>Gantt charts are always <em>one step behind</em>.">计划总在变，<br>甘特图却永远<em>慢半拍</em>。</h2>
+          <p class="section-sub"
+             data-i18n-zh="手工拖条、群里对进度、截图同步——计划一变，整张图就过时了。"
+             data-i18n-en="Dragging bars by hand, chasing progress in chat, syncing screenshots — one change and the chart is stale.">手工拖条、群里对进度、截图同步——计划一变，整张图就过时了。</p>
+        </div>
+        <div class="pain-grid">
+          <div class="pain-card">
+            <h3 data-i18n-zh="改一次计划，要开一堆表单" data-i18n-en="Every tweak means a pile of forms">改一次计划，要开一堆表单</h3>
+            <p data-i18n-zh="新建任务、排时间、连依赖，每次都要在页面里点来点去；想批量调整，更是一场苦差事。"
+               data-i18n-en="Creating a task, setting dates, wiring dependencies — lots of clicking for every change, and batch edits are worse.">新建任务、排时间、连依赖，每次都要在页面里点来点去；想批量调整，更是一场苦差事。</p>
+          </div>
+          <div class="pain-card">
+            <h3 data-i18n-zh="延期藏在备注里，没人算得清" data-i18n-en="Delays hide in notes; nobody can do the math">延期藏在备注里，没人算得清</h3>
+            <p data-i18n-zh="「这个要晚两天」说在群里，下游什么时候开始、整体还要拖多久，全靠人脑推。"
+               data-i18n-en="&ldquo;This slips two days&rdquo; lives in chat. When downstream starts and how far the finish moves is left to mental math.">「这个要晚两天」说在群里，下游什么时候开始、整体还要拖多久，全靠人脑推。</p>
+          </div>
+          <div class="pain-card">
+            <h3 data-i18n-zh="每个人手里一份过时截图" data-i18n-en="Everyone holds a different stale screenshot">每个人手里一份过时截图</h3>
+            <p data-i18n-zh="进度在聊天里，计划在表格里，甘特图在截图里——到底哪一份才是真的？"
+               data-i18n-en="Progress in chat, plans in spreadsheets, Gantt in screenshots — which one is actually true?">进度在聊天里，计划在表格里，甘特图在截图里——到底哪一份才是真的？</p>
+          </div>
+        </div>
+        <p class="pain-transition"
+           data-i18n-zh="Gante 把任务编辑拿出去，把排期计算留下来：<br><em>AI 负责改，Gante 负责算，团队负责看。</em>"
+           data-i18n-en="Gante moves editing out of the page and keeps the math on the server:<br><em>AI makes the changes, Gante runs the numbers, the team simply looks.</em>">Gante 把任务编辑拿出去，把排期计算留下来：<br><em>AI 负责改，Gante 负责算，团队负责看。</em></p>
+      </div>
+    </section>
+
+    <!-- ============ 可计算排期 ============ -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n-zh="可计算排期" data-i18n-en="Computed schedules">可计算排期</span>
+          <h2 class="section-title"
+              data-i18n-zh="延期不是备注，<br>是<em>推演结果</em>。"
+              data-i18n-en="A delay isn't a note.<br>It's a <em>computed result</em>.">延期不是备注，<br>是<em>推演结果</em>。</h2>
+          <p class="section-sub"
+             data-i18n-zh="计划、实际、预测与依赖在同一条时间轴上自动推演；上游慢一天，下游和项目完成日期跟着重算。"
+             data-i18n-en="Plan, actuals, forecast, and dependencies are computed on one timeline. When upstream loses a day, downstream and the projected finish are recalculated automatically.">计划、实际、预测与依赖在同一条时间轴上自动推演；上游慢一天，下游和项目完成日期跟着重算。</p>
+        </div>
+
+        <div class="gt-tracks">
+          <div class="gt-key">
+            <div class="gt-key-bar is-plan"></div>
+            <h3 data-i18n-zh="计划" data-i18n-en="Plan">计划</h3>
+            <p data-i18n-zh="排期时约定的起止时间。" data-i18n-en="The dates agreed when the plan was set.">排期时约定的起止时间。</p>
+          </div>
+          <div class="gt-key">
+            <div class="gt-key-bar is-forecast"></div>
+            <h3 data-i18n-zh="实际 / 预测" data-i18n-en="Actual / Forecast">实际 / 预测</h3>
+            <p data-i18n-zh="已经发生的进度，加上按当前进度外推的预计区间。" data-i18n-en="Progress so far, plus the projected range extrapolated from current pace.">已经发生的进度，加上按当前进度外推的预计区间。</p>
+          </div>
+          <div class="gt-key">
+            <div class="gt-key-bar is-delay"></div>
+            <h3 data-i18n-zh="延期" data-i18n-en="Delay">延期</h3>
+            <p data-i18n-zh="预测超出计划的部分，标红显示，沿依赖链向下游传导。" data-i18n-en="Whatever the forecast runs past plan, highlighted in red and carried down the dependency chain.">预测超出计划的部分，标红显示，沿依赖链向下游传导。</p>
+          </div>
+          <div class="gt-key">
+            <div class="gt-key-bar is-ms"></div>
+            <h3 data-i18n-zh="里程碑" data-i18n-en="Milestone">里程碑</h3>
+            <p data-i18n-zh="关键节点，在甘特图上是一条竖线。" data-i18n-en="A key date, drawn as a single vertical line on the chart.">关键节点，在甘特图上是一条竖线。</p>
+          </div>
+        </div>
+
+        <div class="gt-calc">
+          <div class="gt-calc-card">
+            <div class="gt-calc-num">01</div>
+            <h3 data-i18n-zh="按进度外推" data-i18n-en="Extrapolate from progress">按进度外推</h3>
+            <p data-i18n-zh="进行中的任务按当前进度换算预计总时长，预计完成时间自动落在时间线上。"
+               data-i18n-en="In-progress tasks are scaled by current progress into a projected total duration, and the forecast finish lands on the timeline by itself.">进行中的任务按当前进度换算预计总时长，预计完成时间自动落在时间线上。</p>
+            <div class="gt-calc-vis">
+              <div class="gt-vis-track">
+                <span class="gt-vis-plan"></span>
+                <span class="gt-vis-fore"></span>
+                <span class="gt-vis-fill"></span>
+                <span class="gt-vis-late"></span>
+              </div>
+              <div class="gt-vis-legend">
+                <span data-i18n-zh="计划 12/03" data-i18n-en="Plan 12/03">计划 12/03</span>
+                <span><span data-i18n-zh="预计 12/05" data-i18n-en="Forecast 12/05">预计 12/05</span> <em>+2</em></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="gt-calc-card">
+            <div class="gt-calc-num">02</div>
+            <h3 data-i18n-zh="没标进度，不会假装正常" data-i18n-en="Stale progress never looks fine">没标进度，不会假装正常</h3>
+            <p data-i18n-zh="已经进入计划时间却还没更新进度？按 0% 推演，默认显示延期，提醒你及时同步。"
+               data-i18n-en="Past the planned start but no progress logged? It's treated as 0% and shown as delayed, prompting a status update.">已经进入计划时间却还没更新进度？按 0% 推演，默认显示延期，提醒你及时同步。</p>
+            <div class="gt-calc-vis">
+              <div class="gt-vis-track">
+                <span class="gt-vis-plan" style="width:46%;"></span>
+                <span class="gt-vis-late is-zero"></span>
+              </div>
+              <div class="gt-vis-legend">
+                <span data-i18n-zh="0% 进度" data-i18n-en="0% logged">0% 进度</span>
+                <span><em data-i18n-zh="自动按延期推演" data-i18n-en="auto-counted as delayed">自动按延期推演</em></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="gt-calc-card">
+            <div class="gt-calc-num">03</div>
+            <h3 data-i18n-zh="上游延期，下游自动顺延" data-i18n-en="Upstream slips, downstream follows">上游延期，下游自动顺延</h3>
+            <p data-i18n-zh="前置任务的预计结束一变，整条依赖链按顺序重算，项目预计完成日期跟着更新。"
+               data-i18n-en="When a predecessor's forecast end moves, the whole chain is recomputed in order and the projected finish updates with it.">前置任务的预计结束一变，整条依赖链按顺序重算，项目预计完成日期跟着更新。</p>
+            <div class="gt-calc-vis">
+              <div class="gt-vis-chain">
+                <span class="gt-vis-chip"><span data-i18n-zh="接口开发" data-i18n-en="API dev">接口开发</span> <em>+2</em></span>
+                <span class="gt-vis-arrow">→</span>
+                <span class="gt-vis-chip"><span data-i18n-zh="小程序联调" data-i18n-en="Mini program">小程序联调</span> <em>+2</em></span>
+                <span class="gt-vis-arrow">→</span>
+                <span class="gt-vis-chip"><span data-i18n-zh="上线评审" data-i18n-en="Launch review">上线评审</span> <em>+2</em></span>
+              </div>
+              <div class="gt-vis-final">
+                <span data-i18n-zh="项目预计完成" data-i18n-en="Projected finish">项目预计完成</span>
+                <b>12/13 → 12/15</b>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 核心能力 ============ -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n-zh="核心能力" data-i18n-en="FEATURES">核心能力</span>
+          <h2 class="section-title"
+              data-i18n-zh="不是一张甘特图截图，<br>而是<em>会计算、能被 AI 维护</em>的计划系统。"
+              data-i18n-en="Not a screenshot of a Gantt chart —<br>a plan that <em>calculates and can be maintained by AI</em>.">不是一张甘特图截图，<br>而是<em>会计算、能被 AI 维护</em>的计划系统。</h2>
+          <p class="section-sub"
+             data-i18n-zh="阅读、修改、推演都围绕同一份计划展开。"
+             data-i18n-en="Reading, editing, and forecasting all revolve around the same plan.">阅读、修改、推演都围绕同一份计划展开。</p>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/><path d="M5 15l.6 1.6L7 17l-1.4.4L5 19l-.6-1.6L3 17l1.4-.4z"/></svg>
+            </div>
+            <h3 data-i18n-zh="AI 原生 · 一句话改计划" data-i18n-en="AI-native · edit the plan in one line">AI 原生 · 一句话改计划</h3>
+            <p data-i18n-zh="把 Skill 交给 WorkBuddy 等 AI 工具，直接用中文创建任务、指定负责人、设置依赖、更新进度；每次改完，AI 还会汇报对整体排期的影响。"
+               data-i18n-en="Hand the skill to WorkBuddy or any AI tool and describe the change in plain language: create tasks, assign owners, wire dependencies, update progress. After each change, AI reports the impact on the overall schedule.">把 Skill 交给 WorkBuddy 等 AI 工具，直接用中文创建任务、指定负责人、设置依赖、更新进度；每次改完，AI 还会汇报对整体排期的影响。</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M17 11h4"/><path d="M19 9v4"/></svg>
+            </div>
+            <h3 data-i18n-zh="姓名协作 · 人没注册，任务也能先排" data-i18n-en="Name-only members · schedule before they sign up">姓名协作 · 人没注册，任务也能先排</h3>
+            <p data-i18n-zh="先按姓名建占位成员把任务分下去；补上邮箱发出邀请，对方一登录就自动绑定账号，名下任务随即归位。每个空间还可以有自己的昵称。"
+               data-i18n-en="Create a name-only placeholder, assign tasks, then add an email and send an invite. The moment they sign in, the account binds automatically and their tasks find their owner. Each space can even give members its own display name.">先按姓名建占位成员把任务分下去；补上邮箱发出邀请，对方一登录就自动绑定账号，名下任务随即归位。每个空间还可以有自己的昵称。</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.9 8-7 10-4.1-2-7-5.6-7-10V6z"/><polyline points="9 12 11 14 15 10"/></svg>
+            </div>
+            <h3 data-i18n-zh="责任到人 · 谁能改进度，规则说了算" data-i18n-en="Clear ownership · only the owner moves their task">责任到人 · 谁能改进度，规则说了算</h3>
+            <p data-i18n-zh="只读成员看板，编辑成员写任务，管理员管成员与指派。进度、状态和实际时间只有当前负责人能改，指派负责人只有管理员能做。"
+               data-i18n-en="Read-only members view, editors write tasks, admins manage people and assignments. Progress, status, and actual dates can only be changed by the current owner; only admins can assign or reassign.">只读成员看板，编辑成员写任务，管理员管成员与指派。进度、状态和实际时间只有当前负责人能改，指派负责人只有管理员能做。</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M3 10h18"/><path d="M9 15l2 2 4-4"/></svg>
+            </div>
+            <h3 data-i18n-zh="一份事实 · 网页、日历、待办同步" data-i18n-en="One truth · web, calendar, and to-do in sync">一份事实 · 网页、日历、待办同步</h3>
+            <p data-i18n-zh="网页甘特图只读展示；空间日历可订阅进苹果日历，个人待办可订阅到支持 VTODO 的客户端。任务一变，所有订阅源同步更新。"
+               data-i18n-en="The web Gantt chart is read-only; subscribe a space calendar in Apple Calendar, or your personal to-dos in any VTODO-capable client. One task change updates every feed.">网页甘特图只读展示；空间日历可订阅进苹果日历，个人待办可订阅到支持 VTODO 的客户端。任务一变，所有订阅源同步更新。</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M6 8.4v4a3 3 0 0 0 3 3h6.6"/><path d="M12 3h5"/><path d="M14.5 5.5 17 3l-2.5-2.5"/></svg>
+            </div>
+            <h3 data-i18n-zh="依赖与里程碑 · 关键路径清清楚楚" data-i18n-en="Dependencies &amp; milestones · the critical path at a glance">依赖与里程碑 · 关键路径清清楚楚</h3>
+            <p data-i18n-zh="依赖只保留「完成 → 开始」一种，自动阻止成环；里程碑在甘特图上是一条竖线，任何成员都能让 AI 添加或调整。"
+               data-i18n-en="One dependency type — finish-to-start — with cycles blocked automatically. Milestones appear as a vertical line on the chart, and any member can add or move one through AI.">依赖只保留「完成 → 开始」一种，自动阻止成环；里程碑在甘特图上是一条竖线，任何成员都能让 AI 添加或调整。</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12h8"/><rect x="3" y="7" width="4" height="10" rx="1.5"/><rect x="17" y="7" width="4" height="10" rx="1.5"/><path d="M12 5v3"/><path d="M12 16v3"/></svg>
+            </div>
+            <h3 data-i18n-zh="开放 API · 接到你的任何工具" data-i18n-en="Open API · plug into any tool you use">开放 API · 接到你的任何工具</h3>
+            <p data-i18n-zh="除了内置 AI Skill，所有能力也都有开放 API：可以接入自己的脚本、机器人或内部系统，和你现有的工作流接在一起。"
+               data-i18n-en="Beyond the built-in AI skill, every capability is available through the open API, so your own scripts, bots, and internal tools can join in.">除了内置 AI Skill，所有能力也都有开放 API：可以接入自己的脚本、机器人或内部系统，和你现有的工作流接在一起。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 三步上手 ============ -->
+    <section class="section" id="start" style="scroll-margin-top: 76px;">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n-zh="三步上手" data-i18n-en="GET STARTED">三步上手</span>
+          <h2 class="section-title"
+              data-i18n-zh="三步，把计划<em>交给 AI 维护</em>。"
+              data-i18n-en="Three steps to put AI <em>in charge of the plan</em>.">三步，把计划<em>交给 AI 维护</em>。</h2>
+          <p class="section-sub"
+             data-i18n-zh="不用记字段、拼参数。把话说清楚，剩下的交给 Gante 推演。"
+             data-i18n-en="No field names or parameters to memorise. Say what you mean, and let Gante do the forecasting.">不用记字段、拼参数。把话说清楚，剩下的交给 Gante 推演。</p>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <h3 data-i18n-zh="打开 Gante，复制安装指令" data-i18n-en="Open Gante and copy the install prompt">打开 Gante，复制安装指令</h3>
+            <p data-i18n-zh="在 gante.yao-yang.cn 用邮箱验证码登录（无需密码），把下面的安装指令发给 WorkBuddy 等 AI 工具。"
+               data-i18n-en="Sign in at gante.yao-yang.cn with an email code — no password — and send the install prompt below to WorkBuddy or any AI tool.">在 gante.yao-yang.cn 用邮箱验证码登录（无需密码），把下面的安装指令发给 WorkBuddy 等 AI 工具。</p>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <h3 data-i18n-zh="用中文下达计划" data-i18n-en="Describe the plan in plain language">用中文下达计划</h3>
+            <p data-i18n-zh="AI 会引导你准备 API 密钥，然后就能新建任务、指定负责人、设置依赖、更新进度。"
+               data-i18n-en="AI walks you through getting an API key, then creates tasks, assigns owners, wires dependencies, and updates progress.">AI 会引导你准备 API 密钥，然后就能新建任务、指定负责人、设置依赖、更新进度。</p>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <h3 data-i18n-zh="看影响，再决定下一步" data-i18n-en="See the impact before the next move">看影响，再决定下一步</h3>
+            <p data-i18n-zh="每次修改后，AI 会汇报项目预计完成时间的变化、被顺延的下游任务，以及还没补齐计划或进度的任务。"
+               data-i18n-en="After every change, AI reports how the projected finish moved, which downstream tasks shifted, and what still needs dates or progress.">每次修改后，AI 会汇报项目预计完成时间的变化、被顺延的下游任务，以及还没补齐计划或进度的任务。</p>
+          </div>
+        </div>
+
+        <div class="gt-cmd">
+          <div class="gt-cmd-body">
+            <div class="gt-cmd-label">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7z"/></svg>
+              <span data-i18n-zh="复制这段发给 AI 工具" data-i18n-en="Send this to your AI tool">复制这段发给 AI 工具</span>
+            </div>
+            <code class="gt-cmd-code"
+                  data-i18n-zh="请安装 Gante 甘特图 Skill 并阅读文档，然后帮我维护项目：<span class=&quot;url&quot;>https://gante.yao-yang.cn/skill.md</span>"
+                  data-i18n-en="Please install the Gante Gantt skill and read the docs, then help me maintain my project: <span class=&quot;url&quot;>https://gante.yao-yang.cn/skill.md</span>">请安装 Gante 甘特图 Skill 并阅读文档，然后帮我维护项目：<span class="url">https://gante.yao-yang.cn/skill.md</span></code>
+          </div>
+          <button class="btn btn-primary gt-copy" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span class="gt-copy-label" data-i18n-zh="复制指令" data-i18n-en="Copy prompt">复制指令</span>
+          </button>
+        </div>
+
+        <details class="note">
+          <summary data-i18n-zh="兼容哪些 AI 工具？" data-i18n-en="Which AI tools work?">兼容哪些 AI 工具？</summary>
+          <div class="note-body"
+               data-i18n-zh="WorkBuddy 等能读取 Skill 文档、会发 HTTP 请求的 AI 工具都可以接入；不装 Skill 也可以直接调用开放 API。"
+               data-i18n-en="WorkBuddy and any AI tool that can read a skill document and make HTTP requests will work. You can also call the open API directly without the skill.">WorkBuddy 等能读取 Skill 文档、会发 HTTP 请求的 AI 工具都可以接入；不装 Skill 也可以直接调用开放 API。</div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ 积分规则 ============ -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n-zh="积分规则" data-i18n-en="CREDITS">积分规则</span>
+          <h2 class="section-title"
+              data-i18n-zh="简单透明的积分规则"
+              data-i18n-en="Simple, transparent credits">简单透明的积分规则</h2>
+          <p class="section-sub"
+             data-i18n-zh="注册就能开始，网页操作不扣积分，只有开放 API 调用按次计费。"
+             data-i18n-en="Sign up and start right away. Web actions use no credits; only open API calls are metered per call.">注册就能开始，网页操作不扣积分，只有开放 API 调用按次计费。</p>
+        </div>
+
+        <div class="gt-pricing">
+          <div class="gt-price">
+            <div class="gt-price-value">1000<small data-i18n-zh="积分" data-i18n-en="credits">积分</small></div>
+            <div class="gt-price-label" data-i18n-zh="注册即送" data-i18n-en="On sign-up">注册即送</div>
+            <div class="gt-price-note" data-i18n-zh="精确到小数点后两位，注册完成即可使用。" data-i18n-en="Counted to two decimal places, available the moment you sign up.">精确到小数点后两位，注册完成即可使用。</div>
+          </div>
+          <div class="gt-price">
+            <div class="gt-price-value">0.01<small data-i18n-zh="积分 / 次" data-i18n-en="credits / call">积分 / 次</small></div>
+            <div class="gt-price-label" data-i18n-zh="开放 API 调用" data-i18n-en="Open API calls">开放 API 调用</div>
+            <div class="gt-price-note" data-i18n-zh="仅 API 密钥调用计费，失败的调用不扣。" data-i18n-en="Metered for API-key calls only; failed calls aren't charged.">仅 API 密钥调用计费，失败的调用不扣。</div>
+          </div>
+          <div class="gt-price">
+            <div class="gt-price-value">3<small data-i18n-zh="个项目空间" data-i18n-en="project spaces">个项目空间</small></div>
+            <div class="gt-price-label" data-i18n-zh="前 3 个不扣积分" data-i18n-en="First 3 cost no credits">前 3 个不扣积分</div>
+            <div class="gt-price-note" data-i18n-zh="按历史创建总数计算，第 4 个起每个 100 积分。" data-i18n-en="Counted over lifetime creations; each space after the third is 100 credits.">按历史创建总数计算，第 4 个起每个 100 积分。</div>
+          </div>
+          <div class="gt-price">
+            <div class="gt-price-value">+100<small data-i18n-zh="积分" data-i18n-en="credits">积分</small></div>
+            <div class="gt-price-label" data-i18n-zh="邀请新成员" data-i18n-en="Invite a new member">邀请新成员</div>
+            <div class="gt-price-note" data-i18n-zh="对方加入空间或完成注册即发放。" data-i18n-en="Granted when they join a space or complete sign-up.">对方加入空间或完成注册即发放。</div>
+          </div>
+        </div>
+
+        <p class="gt-price-hint"
+           data-i18n-zh="积分低于 500 时，AI 会提醒你邀请成员：邀请加入空间或注册成功，每次可获得 100 积分。"
+           data-i18n-en="When your balance drops below 500, AI reminds you that inviting someone to a space or to sign up earns 100 credits each time.">积分低于 500 时，AI 会提醒你邀请成员：邀请加入空间或注册成功，每次可获得 100 积分。</p>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n-zh="常见问题" data-i18n-en="FAQ">常见问题</span>
+          <h2 class="section-title"
+              data-i18n-zh="使用之前，<em>先了解这些</em>"
+              data-i18n-en="Good to know <em>before you start</em>">使用之前，<em>先了解这些</em></h2>
+        </div>
+
+        <div class="faq">
+          <details>
+            <summary data-i18n-zh="Gante 和其他甘特图工具有什么不同？" data-i18n-en="How is Gante different from other Gantt tools?">Gante 和其他甘特图工具有什么不同？</summary>
+            <p class="faq-a"
+               data-i18n-zh="多数甘特图把编辑放在网页里，靠人拖动和汇报；Gante 反过来——网页只读展示，编辑通过 AI Skill 和开放 API 完成，排期由服务端根据进度和依赖自动推演。重点不是画出好看的图，而是让图始终反映真实推演。"
+               data-i18n-en="Most Gantt tools put editing in the browser and rely on people to drag and report. Gante flips that: the web view is read-only, editing runs through the AI skill and open API, and schedules are computed server-side from progress and dependencies. The point isn't a pretty chart — it's a chart that always reflects a real forecast.">多数甘特图把编辑放在网页里，靠人拖动和汇报；Gante 反过来——网页只读展示，编辑通过 AI Skill 和开放 API 完成，排期由服务端根据进度和依赖自动推演。重点不是画出好看的图，而是让图始终反映真实推演。</p>
+          </details>
+          <details>
+            <summary data-i18n-zh="为什么网页不能直接编辑？" data-i18n-en="Why can't I edit on the web page?">为什么网页不能直接编辑？</summary>
+            <p class="faq-a"
+               data-i18n-zh="为了保持唯一事实来源：甘特图只读，所有改动都经过同一套开放 API，AI 每次改完还会回报对整体排期的影响。团队打开网页看到的，永远是同一份真实进度。"
+               data-i18n-en="To keep one source of truth: the chart is read-only, every change goes through the same open API, and AI reports the schedule-wide impact after each edit. Whatever anyone opens, it's the same real progress.">为了保持唯一事实来源：甘特图只读，所有改动都经过同一套开放 API，AI 每次改完还会回报对整体排期的影响。团队打开网页看到的，永远是同一份真实进度。</p>
+          </details>
+          <details>
+            <summary data-i18n-zh="必须使用 AI 工具吗？" data-i18n-en="Do I have to use an AI tool?">必须使用 AI 工具吗？</summary>
+            <p class="faq-a"
+               data-i18n-zh="不必须。开放 API 可以接入你自己的脚本、机器人或内部系统；AI Skill 只是最顺手的一种方式。"
+               data-i18n-en="No. The open API works with your own scripts, bots, or internal systems; the AI skill is simply the most convenient way in.">不必须。开放 API 可以接入你自己的脚本、机器人或内部系统；AI Skill 只是最顺手的一种方式。</p>
+          </details>
+          <details>
+            <summary data-i18n-zh="怎么登录？账号和积分怎么算？" data-i18n-en="How do I sign in, and how do credits work?">怎么登录？账号和积分怎么算？</summary>
+            <p class="faq-a"
+               data-i18n-zh="一个邮箱验证码即可登录或注册，无需密码。注册即送 1000 积分；开放 API 调用每次成功扣 0.01 积分（失败不扣），网页操作不扣积分。前 3 个项目空间包含在额度内，第 4 个起每个 100 积分（按历史创建总数计算，删除不返还）。邀请新成员加入空间或注册成功，可获得 100 积分。"
+               data-i18n-en="One email code signs you in or creates an account — no password. Sign-up comes with 1,000 credits. Each successful open API call costs 0.01 credits (failed calls are not charged); web actions use none. The first 3 project spaces are included and each later space costs 100 credits, counted over lifetime creations and not refunded on deletion. Inviting someone to join a space or complete sign-up earns 100 credits.">一个邮箱验证码即可登录或注册，无需密码。注册即送 1000 积分；开放 API 调用每次成功扣 0.01 积分（失败不扣），网页操作不扣积分。前 3 个项目空间包含在额度内，第 4 个起每个 100 积分（按历史创建总数计算，删除不返还）。邀请新成员加入空间或注册成功，可获得 100 积分。</p>
+          </details>
+          <details>
+            <summary data-i18n-zh="能接到我的日历里吗？" data-i18n-en="Can it feed my calendar?">能接到我的日历里吗？</summary>
+            <p class="faq-a"
+               data-i18n-zh="可以。空间日历可以订阅进苹果日历，内容是按当前进度推演出的预测排期；个人待办可以订阅到支持 VTODO 的客户端，Apple 提醒事项也可以导入 .ics 文件。订阅地址本身是访问凭证，不要公开分享。"
+               data-i18n-en="Yes. A space calendar subscribes into Apple Calendar, showing forecast dates computed from current progress; your personal to-do list subscribes in any VTODO-capable client, and Apple Reminders can import the .ics file. A subscription URL is a credential — don't share it publicly.">可以。空间日历可以订阅进苹果日历，内容是按当前进度推演出的预测排期；个人待办可以订阅到支持 VTODO 的客户端，Apple 提醒事项也可以导入 .ics 文件。订阅地址本身是访问凭证，不要公开分享。</p>
+          </details>
+          <details>
+            <summary data-i18n-zh="可以多人协作吗？权限怎么分？" data-i18n-en="Is it built for teams?">可以多人协作吗？权限怎么分？</summary>
+            <p class="faq-a"
+               data-i18n-zh="可以。每个项目空间可以邀请成员并分配「只读 / 编辑 / 管理者」角色；进度只能由当前负责人更新，指派负责人只有管理员可以操作。非成员看不到空间内容，API 密钥也可以随时在个人中心重新生成，旧密钥立即失效。"
+               data-i18n-en="Yes. Each project space can invite members with read-only, editor, or admin roles; only the current owner updates progress, and only admins assign owners. Non-members can't see a space, and the API key can be regenerated in your account at any time, invalidating the old one immediately.">可以。每个项目空间可以邀请成员并分配「只读 / 编辑 / 管理者」角色；进度只能由当前负责人更新，指派负责人只有管理员可以操作。非成员看不到空间内容，API 密钥也可以随时在个人中心重新生成，旧密钥立即失效。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CTA ============ -->
+    <section class="section" style="padding-top: 0;">
+      <div class="container">
+        <div class="cta-band">
+          <h2 data-i18n-zh="把下一版计划<em>交给 AI</em>。"
+              data-i18n-en="Hand the next plan <em>to AI</em>.">把下一版计划<em>交给 AI</em>。</h2>
+          <p data-i18n-zh="先建一个空间，把 Skill 接上。计划、进度和延期从此只有一份，团队不用再对截图。"
+             data-i18n-en="Start a space, connect the skill. From then on there's one plan, one progress, one forecast — no more comparing screenshots.">先建一个空间，把 Skill 接上。计划、进度和延期从此只有一份，团队不用再对截图。</p>
+          <div class="hero-ctas" style="margin-bottom: 0;">
+            <a class="btn btn-primary" href="https://gante.yao-yang.cn/" target="_blank" rel="noopener">
+              <span data-i18n-zh="打开 Gante" data-i18n-en="Open Gante">打开 Gante</span>
+            </a>
+            <button class="btn btn-ghost gt-copy" type="button">
+              <span class="gt-copy-label" data-i18n-zh="复制 Agent 安装指令" data-i18n-en="Copy agent install prompt">复制 Agent 安装指令</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span data-i18n-zh="© 2026 Gante · 计划、实际与依赖一屏对齐的甘特图协作平台" data-i18n-en="© 2026 Gante · Gantt collaboration where plan, actuals, and dependencies align in one view">© 2026 Gante · 计划、实际与依赖一屏对齐的甘特图协作平台</span>
+      <span>
+        <a href="../../" data-i18n-zh="所有工具" data-i18n-en="All tools">所有工具</a>
+        &nbsp;·&nbsp;
+        <a href="https://gante.yao-yang.cn/" target="_blank" rel="noopener">gante.yao-yang.cn ↗</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/i18n.js"></script>
+  <script src="../../assets/js/hero-gl.js"></script>
+  <script>
+  /* Gante 页：
+     1) Agent 安装指令复制按钮
+     2) Hero 甘特图推演动画（默认 HTML 就是最终状态；仅在允许动效时从头播放） */
+  (function () {
+    'use strict';
+
+    var COPY_ZH = '请安装 Gante 甘特图 Skill 并阅读文档，然后帮我维护项目：https://gante.yao-yang.cn/skill.md';
+    var COPY_EN = 'Please install the Gante Gantt skill and read the docs, then help me maintain my project: https://gante.yao-yang.cn/skill.md';
+
+    function currentLang() {
+      return document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'zh';
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise(function (resolve, reject) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        if (ok) { resolve(); } else { reject(new Error('copy failed')); }
+      });
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('.gt-copy'), function (btn) {
+      var label = btn.querySelector('.gt-copy-label');
+      var labelZh = label ? label.getAttribute('data-i18n-zh') : '';
+      var labelEn = label ? label.getAttribute('data-i18n-en') : '';
+      var timer = null;
+      btn.addEventListener('click', function () {
+        var lang = currentLang();
+        copyText(lang === 'en' ? COPY_EN : COPY_ZH).then(function () {
+          if (!label) return;
+          label.textContent = lang === 'en' ? 'Copied ✓' : '已复制 ✓';
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            label.textContent = currentLang() === 'en' ? labelEn : labelZh;
+          }, 1800);
+        }).catch(function () { /* 复制失败时保持原样 */ });
+      });
+    });
+
+    /* ---------------- Hero 甘特图推演 ---------------- */
+    var stage = document.getElementById('gt-stage');
+    if (!stage) return;
+
+    var overlay = document.getElementById('gt-overlay');
+    var svg = document.getElementById('gt-arrows');
+    var footNote = document.getElementById('gt-foot-note');
+    var finishDate = document.getElementById('gt-finish-date');
+    var finishDelta = document.getElementById('gt-finish-delta');
+    var msLine = document.getElementById('gt-ms-line');
+    var msLabel = document.getElementById('gt-ms-label');
+    var replay = document.getElementById('gt-replay');
+
+    var bars = {};
+    var delays = {};
+    var deltas = {};
+    ['t2', 't3', 't4'].forEach(function (t) {
+      bars[t] = stage.querySelector('[data-bar="' + t + '"]');
+      delays[t] = stage.querySelector('[data-delay="' + t + '"]');
+      deltas[t] = stage.querySelector('[data-delta="' + t + '"]');
+    });
+
+    var NOTE_FINAL = {
+      zh: '接口开发延期 2 天，下游任务已自动顺延',
+      en: 'API development slipped 2 days — downstream tasks moved automatically'
+    };
+    var NOTE_INITIAL = {
+      zh: '计划已同步，等待进度更新',
+      en: 'Schedule synced, waiting for progress'
+    };
+
+    var phase = 4;
+    var tones = ['muted', 'muted', 'muted'];
+
+    function applyNote() {
+      if (footNote) footNote.textContent = phase >= 4
+        ? NOTE_FINAL[currentLang()]
+        : NOTE_INITIAL[currentLang()];
+      if (finishDate) finishDate.textContent = phase >= 4 ? '12/15' : '12/13';
+    }
+
+    function applyState(state) {
+      if (bars.t2) {
+        bars.t2.style.left = '20.8%';
+        bars.t2.style.width = state >= 1 ? '29.2%' : '20.8%';
+      }
+      if (bars.t3) bars.t3.style.left = state >= 2 ? '50%' : '41.7%';
+      if (bars.t4) bars.t4.style.left = state >= 3 ? '70.8%' : '62.5%';
+
+      ['t2', 't3', 't4'].forEach(function (t, i) {
+        var on = state >= i + 1;
+        if (delays[t]) {
+          delays[t].style.width = on ? '8.3%' : '0%';
+          delays[t].style.opacity = on ? '1' : '0';
+        }
+        if (deltas[t]) deltas[t].style.opacity = on ? '1' : '0';
+      });
+
+      var msLeft = state >= 4 ? '91.7%' : '83.3%';
+      if (msLine) msLine.style.left = msLeft;
+      if (msLabel) msLabel.style.left = msLeft;
+      if (finishDelta) finishDelta.style.opacity = state >= 4 ? '1' : '0';
+    }
+
+    function svgEl(name, attrs) {
+      var el = document.createElementNS('http://www.w3.org/2000/svg', name);
+      Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+      return el;
+    }
+
+    function drawArrows() {
+      if (!overlay || !svg) return;
+      var orect = overlay.getBoundingClientRect();
+      if (orect.width < 1 || orect.height < 1) return;
+
+      svg.setAttribute('width', orect.width);
+      svg.setAttribute('height', orect.height);
+      svg.setAttribute('viewBox', '0 0 ' + orect.width + ' ' + orect.height);
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+      var pairs = [['t1', 't2'], ['t2', 't3'], ['t3', 't4']];
+      pairs.forEach(function (pair, idx) {
+        var from = stage.querySelector('.gt-row[data-task="' + pair[0] + '"] .gt-bar');
+        var to = stage.querySelector('.gt-row[data-task="' + pair[1] + '"] .gt-bar');
+        if (!from || !to) return;
+
+        var fr = from.getBoundingClientRect();
+        var tr = to.getBoundingClientRect();
+        var x1 = fr.right - orect.left;
+        var y1 = fr.top + fr.height / 2 - orect.top;
+        var x2 = tr.left - orect.left;
+        var y2 = tr.top + tr.height / 2 - orect.top;
+
+        var d, tip;
+        if (Math.abs(y1 - y2) < 1) {
+          d = 'M ' + x1 + ' ' + y1 + ' H ' + (x2 - 5);
+          tip = 'M ' + x2 + ' ' + y2 + ' L ' + (x2 - 5) + ' ' + (y2 - 3) + ' L ' + (x2 - 5) + ' ' + (y2 + 3) + ' Z';
+        } else if (x2 - x1 < 12) {
+          var dirDown = y2 > y1;
+          var endY = y2 + (dirDown ? -5 : 5);
+          d = 'M ' + x1 + ' ' + y1 + ' V ' + endY;
+          tip = 'M ' + x1 + ' ' + y2 + ' L ' + (x1 - 3) + ' ' + endY + ' L ' + (x1 + 3) + ' ' + endY + ' Z';
+        } else {
+          var midX = x1 + Math.min(26, Math.max(4, (x2 - x1 - 5) / 2));
+          d = 'M ' + x1 + ' ' + y1 + ' H ' + midX + ' V ' + y2 + ' H ' + (x2 - 5);
+          tip = 'M ' + x2 + ' ' + y2 + ' L ' + (x2 - 5) + ' ' + (y2 - 3) + ' L ' + (x2 - 5) + ' ' + (y2 + 3) + ' Z';
+        }
+
+        var tone = tones[idx] || 'muted';
+        var cls = tone === 'hot' ? ' is-hot' : (tone === 'warm' ? ' is-warm' : '');
+        svg.appendChild(svgEl('path', { d: d, 'class': 'gt-arrow-path' + cls }));
+        svg.appendChild(svgEl('path', { d: tip, 'class': 'gt-arrow-head' + cls }));
+        svg.appendChild(svgEl('circle', { cx: x1, cy: y1, r: 2.2, 'class': 'gt-arrow-dot' + cls }));
+      });
+    }
+
+    function animateArrows(duration) {
+      var start = performance.now();
+      function tick(now) {
+        drawArrows();
+        if (now - start < duration) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    var timers = [];
+    function clearTimers() {
+      timers.forEach(clearTimeout);
+      timers = [];
+    }
+
+    function runDemo() {
+      clearTimers();
+      stage.classList.remove('is-done', 'is-anim');
+      stage.classList.add('is-reset');
+      phase = 0;
+      if (finishDate) finishDate.classList.remove('is-pop');
+      applyState(0);
+      applyNote();
+      tones = ['muted', 'muted', 'muted'];
+      drawArrows();
+      void stage.offsetWidth; /* 强制回流，让下一帧的过渡生效 */
+      stage.classList.remove('is-reset');
+      stage.classList.add('is-anim');
+
+      function step(at, fn) { timers.push(setTimeout(fn, at)); }
+
+      step(500, function () {
+        phase = 1;
+        applyState(1);
+        tones = ['muted', 'warm', 'muted'];
+        animateArrows(720);
+      });
+      step(1400, function () {
+        phase = 2;
+        applyState(2);
+        tones = ['muted', 'hot', 'warm'];
+        animateArrows(720);
+      });
+      step(2300, function () {
+        phase = 3;
+        applyState(3);
+        tones = ['muted', 'hot', 'hot'];
+        animateArrows(720);
+      });
+      step(3200, function () {
+        phase = 4;
+        applyState(4);
+        applyNote();
+        if (finishDate) finishDate.classList.add('is-pop');
+        animateArrows(720);
+        stage.classList.add('is-done');
+      });
+    }
+
+    var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var canAnimate = !reduce && window.innerWidth >= 640;
+
+    if (canAnimate) {
+      if (replay) replay.addEventListener('click', runDemo);
+      runDemo();
+    } else {
+      tones = ['muted', 'hot', 'hot'];
+      applyNote();
+      drawArrows();
+    }
+
+    window.addEventListener('resize', function () { drawArrows(); });
+
+    Array.prototype.forEach.call(document.querySelectorAll('.lang-switch [data-lang]'), function (btn) {
+      btn.addEventListener('click', function () {
+        setTimeout(applyNote, 0);
+      });
+    });
+  })();
+  </script>
+</body>
+</html>
