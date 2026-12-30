@@ -10,7 +10,7 @@ tool_webpage/
 │   ├── index.html                    # 统一首页：工具列表
 │   ├── tools/
 │   │   ├── ohmygraffle/
-│   │   │   └── index.html            # OhMyGraffle 介绍页（macOS 原生概念图 / 流程图工具，下载引导）
+│   │   │   └── index.html            # OhMyGraffle 介绍页（macOS 原生概念图 / 流程图工具 + omg CLI / Agent SKILL，下载引导）
 │   │   ├── notch-tasks/
 │   │   │   └── index.html            # 任务坞 NotchTasks 介绍页（macOS 应用，下载引导）
 │   │   ├── watch-your-claude/

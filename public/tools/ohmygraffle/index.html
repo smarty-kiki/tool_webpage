@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title data-i18n-zh="OhMyGraffle — 原生 macOS 概念图与流程图工具" data-i18n-en="OhMyGraffle — Native macOS concept maps &amp; flowcharts">OhMyGraffle — 原生 macOS 概念图与流程图工具</title>
-  <meta name="description" data-i18n-zh="OhMyGraffle 是一款用 Swift / SwiftUI + AppKit 原生实现的 macOS 概念图与流程图工具：单画布、D20 自动连接点、自动布局，原生读写 OmniGraffle 的 .graffle 文件。" data-i18n-en="OhMyGraffle is a native macOS concept map and flowchart app built in Swift, SwiftUI and AppKit: one infinite canvas, D20 auto connection points, auto layout, and native OmniGraffle .graffle support.">
+  <meta name="description" data-i18n-zh="OhMyGraffle 是一款用 Swift / SwiftUI + AppKit 原生实现的 macOS 概念图与流程图工具：单画布、D20 自动连接点、自动布局，原生读写 OmniGraffle 的 .graffle 文件，并内置无界面 omg CLI 与 Agent SKILL。" data-i18n-en="OhMyGraffle is a native macOS concept map and flowchart app built in Swift, SwiftUI and AppKit: one infinite canvas, D20 auto connection points, auto layout, native OmniGraffle .graffle support, plus a headless omg CLI and Agent SKILL.">
   <link rel="icon" type="image/png" href="../../assets/img/ohmygraffle.png">
   <link rel="stylesheet" href="../../assets/css/style.css">
   <style>
@@ -222,6 +222,93 @@
       .omg-key-row .omg-key-desc { display: none; }
     }
 
+    /* ===== Agent CLI + SKILL ===== */
+    .omg-agent-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+    .omg-terminal {
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #0f1428;
+      box-shadow: 0 18px 50px rgba(20, 25, 45, 0.18);
+    }
+    .omg-terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      background: rgba(23, 28, 50, 0.96);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .omg-terminal-bar i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: block;
+      background: #3d4560;
+    }
+    .omg-terminal-bar i:nth-child(1) { background: #ff5f57; }
+    .omg-terminal-bar i:nth-child(2) { background: #febc2e; }
+    .omg-terminal-bar i:nth-child(3) { background: #28c840; }
+    .omg-terminal-bar span {
+      margin-left: 4px;
+      color: #7e859e;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+    }
+    .omg-terminal pre {
+      margin: 0;
+      padding: 20px 18px 22px;
+      color: #dbe4f8;
+      font: 500 12px/1.9 "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .omg-terminal .omg-cmd { color: #7dd3fc; }
+    .omg-terminal .omg-arg { color: #fbbf24; }
+    .omg-terminal .omg-comment { color: #6e7896; }
+    .omg-agent-points {
+      display: grid;
+      gap: 12px;
+    }
+    .omg-agent-card {
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+    }
+    .omg-agent-card h3 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .omg-agent-card h3 span {
+      font: 700 10px/1 "SF Mono", ui-monospace, Menlo, monospace;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 4px 6px;
+    }
+    .omg-agent-card p { color: var(--muted); font-size: 13.5px; }
+    .omg-agent-card code {
+      font: 600 12px/1.4 "SF Mono", ui-monospace, Menlo, monospace;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      border-radius: 4px;
+      padding: 1px 4px;
+    }
+    @media (max-width: 860px) {
+      .omg-agent-layout { grid-template-columns: 1fr; }
+    }
+
     /* ===== .graffle 兼容说明 ===== */
     .omg-file-flow {
       display: grid;
@@ -293,7 +380,7 @@
           <div class="hero-ctas">
             <a class="btn btn-primary" href="https://github.com/smarty-kiki/ohmygraffle/releases/latest" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><polyline points="6 9 12 15 18 9"/><path d="M4 21h16"/></svg>
-              <span data-i18n-zh="下载 1.0.0" data-i18n-en="Download 1.0.0">下载 1.0.0</span>
+              <span data-i18n-zh="下载 1.0.1" data-i18n-en="Download 1.0.1">下载 1.0.1</span>
             </a>
             <a class="btn btn-ghost" href="https://github.com/smarty-kiki/ohmygraffle" target="_blank" rel="noopener"
                data-i18n-zh="查看源码" data-i18n-en="View source">查看源码</a>
@@ -303,6 +390,7 @@
             <span class="fact" data-i18n-zh="Universal（arm64 + x86_64）" data-i18n-en="Universal (arm64 + x86_64)">Universal（arm64 + x86_64）</span>
             <span class="fact" data-i18n-zh="兼容 OmniGraffle .graffle" data-i18n-en="OmniGraffle .graffle compatible">兼容 OmniGraffle .graffle</span>
             <span class="fact" data-i18n-zh="原生 Swift 实现" data-i18n-en="Native Swift">原生 Swift 实现</span>
+            <span class="fact">Agent CLI + SKILL</span>
           </div>
         </div>
 
@@ -552,6 +640,49 @@
       </div>
     </section>
 
+    <!-- ============ Agent CLI + SKILL ============ -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n-zh="Agent 就绪" data-i18n-en="AGENT READY">Agent 就绪</span>
+          <h2 class="section-title"
+              data-i18n-zh="不只是给人用，也能被 Agent 调用" data-i18n-en="Not just for humans — agents can drive it too">不只是给人用，也能被 Agent 调用</h2>
+          <p class="section-sub"
+             data-i18n-zh="内置无界面 omg CLI 与 Agent SKILL：可以在应用菜单一键复制安装提示词，让本机 Agent 直接创建、修改、自动布局和渲染 .graffle 文件。"
+             data-i18n-en="A bundled headless omg CLI and Agent SKILL: copy the install prompt from the app menu with one click, and your local agent can create, edit, auto-layout and render .graffle files.">内置无界面 omg CLI 与 Agent SKILL：可以在应用菜单一键复制安装提示词，让本机 Agent 直接创建、修改、自动布局和渲染 .graffle 文件。</p>
+        </div>
+
+        <div class="omg-agent-layout">
+          <div class="omg-terminal" aria-hidden="true">
+            <div class="omg-terminal-bar"><i></i><i></i><i></i><span>Terminal</span></div>
+            <pre><span class="omg-comment"># 生成并自动布局一张流程图</span>
+<span class="omg-cmd">omg</span> build spec.json <span class="omg-arg">-o</span> flow.graffle <span class="omg-arg">--layout</span> hierarchical-down
+<span class="omg-cmd">omg</span> patch flow.graffle <span class="omg-arg">--ops</span> ops.json
+<span class="omg-cmd">omg</span> render flow.graffle <span class="omg-arg">-o</span> preview.png
+<span class="omg-cmd">omg</span> info flow.graffle <span class="omg-arg">--json</span></pre>
+          </div>
+
+          <div class="omg-agent-points">
+            <div class="omg-agent-card">
+              <h3><span>01</span> <span data-i18n-zh="一键复制安装提示词" data-i18n-en="One-click install prompt">一键复制安装提示词</span></h3>
+              <p data-i18n-zh="应用菜单「OhMyGraffle › 复制 Agent SKILL 安装提示词」，粘贴给本机 Agent 即可。App 包内自带完整 SKILL 与 Universal omg 二进制，无需联网或本地编译。"
+                 data-i18n-en="OhMyGraffle › Copy Agent SKILL Install Prompt, then paste it to your local agent. The app bundles the complete SKILL and a Universal omg binary — no network or local build needed.">应用菜单「OhMyGraffle › 复制 Agent SKILL 安装提示词」，粘贴给本机 Agent 即可。App 包内自带完整 SKILL 与 Universal omg 二进制，无需联网或本地编译。</p>
+            </div>
+            <div class="omg-agent-card">
+              <h3><span>02</span> <span data-i18n-zh="无界面 omg CLI" data-i18n-en="Headless omg CLI">无界面 omg CLI</span></h3>
+              <p data-i18n-zh="build / info / patch / layout / route / validate / render / search 全部支持 --json；复用同一个核心模型，生成的文件仍是 OmniGraffle 兼容的 .graffle。"
+                 data-i18n-en="build / info / patch / layout / route / validate / render / search, all with --json. It shares the same core model, so outputs remain OmniGraffle-compatible .graffle files.">build / info / patch / layout / route / validate / render / search 全部支持 --json；复用同一个核心模型，生成的文件仍是 OmniGraffle 兼容的 .graffle。</p>
+            </div>
+            <div class="omg-agent-card">
+              <h3><span>03</span> <span data-i18n-zh="单写者与只读同步" data-i18n-en="Single writer, read-only sync">单写者与只读同步</span></h3>
+              <p data-i18n-zh="CLI 正在编辑时，打开同一文件的 App 自动进入只读同步模式，画面随文件变化实时刷新；App 以可编辑模式打开时，CLI 写入会提示文件正被客户端打开并只能读取。"
+                 data-i18n-en="When the CLI is editing, the app opens the same file in read-only synced mode and refreshes live as the file changes. When the app has the file open for editing, CLI writes are refused with a clear message and reads remain available.">CLI 正在编辑时，打开同一文件的 App 自动进入只读同步模式，画面随文件变化实时刷新；App 以可编辑模式打开时，CLI 写入会提示文件正被客户端打开并只能读取。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ 快捷键 ============ -->
     <section class="section section-alt">
       <div class="container">
@@ -692,8 +823,8 @@
           <div class="step">
             <div class="step-num">1</div>
             <h3 data-i18n-zh="下载最新版" data-i18n-en="Grab the latest release">下载最新版</h3>
-            <p data-i18n-zh="从 GitHub Releases 下载 OhMyGraffle-1.0.0-macOS-universal.dmg（或 .zip），附有 SHA-256 校验和。"
-               data-i18n-en="Download OhMyGraffle-1.0.0-macOS-universal.dmg (or .zip) from GitHub Releases, with SHA-256 checksums included.">从 GitHub Releases 下载 OhMyGraffle-1.0.0-macOS-universal.dmg（或 .zip），附有 SHA-256 校验和。</p>
+            <p data-i18n-zh="从 GitHub Releases 下载 OhMyGraffle-1.0.1-macOS-universal.dmg（或 .zip），附有 SHA-256 校验和；App 内已自带 SKILL 与 omg CLI。"
+               data-i18n-en="Download OhMyGraffle-1.0.1-macOS-universal.dmg (or .zip) from GitHub Releases, with SHA-256 checksums included. The app bundles the SKILL and omg CLI.">从 GitHub Releases 下载 OhMyGraffle-1.0.1-macOS-universal.dmg（或 .zip），附有 SHA-256 校验和；App 内已自带 SKILL 与 omg CLI。</p>
           </div>
           <div class="step">
             <div class="step-num">2</div>
@@ -769,6 +900,12 @@
                data-i18n-en="No separate export dialog needed: press ⌘C with elements selected and the clipboard gets both editable app data and a transparent 2× PNG (plus TIFF fallback) — ready to paste anywhere.">不需要单独的导出面板：选中元素按 ⌘C，剪贴板里同时写入应用内可编辑数据和透明底 2x PNG（以及 TIFF 回退），直接粘贴到其它应用即可。</p>
           </details>
           <details>
+            <summary data-i18n-zh="可以让 Agent 帮我画图吗？" data-i18n-en="Can an agent draw diagrams for me?">可以让 Agent 帮我画图吗？</summary>
+            <p class="faq-a"
+               data-i18n-zh="可以。点击应用菜单「OhMyGraffle › 复制 Agent SKILL 安装提示词」，把提示词粘贴给本机 Agent 即可完成安装；Agent 会通过 App 内置的 omg CLI 创建、修改、自动布局和渲染 .graffle。单写者编辑锁保证同一文件不会双端同时写入。"
+               data-i18n-en="Yes. Use OhMyGraffle › Copy Agent SKILL Install Prompt and paste it to your local agent. The agent then uses the bundled omg CLI to create, edit, auto-layout and render .graffle files. A single-writer lock prevents two editors from writing at once.">可以。点击应用菜单「OhMyGraffle › 复制 Agent SKILL 安装提示词」，把提示词粘贴给本机 Agent 即可完成安装；Agent 会通过 App 内置的 omg CLI 创建、修改、自动布局和渲染 .graffle。单写者编辑锁保证同一文件不会双端同时写入。</p>
+          </details>
+          <details>
             <summary data-i18n-zh="快捷键可以自己改吗？" data-i18n-en="Can I customize the shortcuts?">快捷键可以自己改吗？</summary>
             <p class="faq-a"
                data-i18n-zh="可以。应用菜单「OhMyGraffle › 快捷键设置…」（⌘,）提供分类列表、搜索、按键录制、冲突检测与恢复默认；系统 Edit 菜单的撤销 / 重做 / 剪切 / 复制 / 粘贴 / 全选也会跟随自定义快捷键更新。"
@@ -783,8 +920,8 @@
       <div class="container">
         <div class="cta-band">
           <h2 data-i18n-zh="打开一张无限画布，开始画流程图" data-i18n-en="Open an infinite canvas and start diagramming">打开一张无限画布，开始画流程图</h2>
-          <p data-i18n-zh="下载 OhMyGraffle 1.0.0，Universal 原生 macOS 应用，装好就能用。"
-             data-i18n-en="Download OhMyGraffle 1.0.0 — a Universal native macOS app, ready the moment you open it.">下载 OhMyGraffle 1.0.0，Universal 原生 macOS 应用，装好就能用。</p>
+          <p data-i18n-zh="下载 OhMyGraffle 1.0.1，Universal 原生 macOS 应用，内置 Agent SKILL 与 omg CLI，装好就能用。"
+             data-i18n-en="Download OhMyGraffle 1.0.1 — a Universal native macOS app with Agent SKILL and omg CLI bundled, ready the moment you open it.">下载 OhMyGraffle 1.0.1，Universal 原生 macOS 应用，内置 Agent SKILL 与 omg CLI，装好就能用。</p>
           <div class="hero-ctas">
             <a class="btn btn-primary" href="https://github.com/smarty-kiki/ohmygraffle/releases/latest" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><polyline points="6 9 12 15 18 9"/><path d="M4 21h16"/></svg>
