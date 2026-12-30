@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title data-i18n-zh="Kiki — 会指、会动手的 macOS 中文助手" data-i18n-en="Kiki — the macOS assistant that points, and acts">Kiki — 会指、会动手的 macOS 中文助手</title>
-  <meta name="description" data-i18n-zh="Kiki 住在 macOS 菜单栏：按住 Control+Option 说一句中文，它用中文回答，紫色光标飞到屏幕上那个东西上——该点的时候，它真的会点。开源，转写和识别都在本机完成。" data-i18n-en="Kiki lives in your macOS menu bar: hold Control+Option, speak in Chinese, and a purple cursor flies to the very thing you meant — and really clicks when it's time. Open source, transcription and recognition all on-device.">
+  <meta name="description" data-i18n-zh="Kiki 住在 macOS 菜单栏：按住 Control+Option 或说一声「Kiki」提要求，它用中文回答，紫色光标飞到屏幕上那个东西上——该点的时候，它真的会点。还能查日历、记提醒、管常用地；开源，转写和识别都在本机完成。" data-i18n-en="Kiki lives in your macOS menu bar: hold Control+Option or just say &ldquo;Kiki&rdquo;, and a purple cursor flies to the very thing you meant — and really clicks when it's time. It also handles your calendar, reminders and named places. Open source; transcription and recognition all on-device.">
   <link rel="icon" type="image/png" href="../../assets/img/kiki.png">
   <link rel="stylesheet" href="../../assets/css/style.css">
   <style>
@@ -363,8 +363,8 @@
               data-i18n-zh="再清楚的描述，<br><em>也不如指一下</em>。"
               data-i18n-en="No description, however clear,<br><em>beats just pointing at it</em>.">再清楚的描述，<br><em>也不如指一下</em>。</h1>
           <p class="hero-sub"
-             data-i18n-zh="按住 Control+Option 说一句中文，Kiki 用中文回答——紫色光标飞到屏幕上那个东西上，停在那儿。该点的时候，它真的会点。"
-             data-i18n-en="Hold Control+Option and speak. Kiki answers in Chinese — and a purple cursor flies to the very thing on your screen, then stays there. When it's time to click, it really clicks.">按住 Control+Option 说一句中文，Kiki 用中文回答——紫色光标飞到屏幕上那个东西上，停在那儿。该点的时候，它真的会点。</p>
+             data-i18n-zh="按住 Control+Option 说一句中文，Kiki 用中文回答——紫色光标飞到屏幕上那个东西上，停在那儿。该点的时候，它真的会点；也可以打开实时对话，说声「Kiki」就行。"
+             data-i18n-en="Hold Control+Option and speak. Kiki answers in Chinese — and a purple cursor flies to the very thing on your screen, then stays there. When it's time to click, it really clicks. Or turn on Live Conversation and just say &ldquo;Kiki&rdquo;.">按住 Control+Option 说一句中文，Kiki 用中文回答——紫色光标飞到屏幕上那个东西上，停在那儿。该点的时候，它真的会点；也可以打开实时对话，说声「Kiki」就行。</p>
           <div class="hero-ctas">
             <a class="btn btn-primary" href="https://github.com/smarty-kiki/Kiki/releases" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><polyline points="6 9 12 15 18 9"/><path d="M4 21h16"/></svg>
@@ -378,6 +378,7 @@
             <span class="fact" data-i18n-zh="MIT 开源" data-i18n-en="MIT open source">MIT 开源</span>
             <span class="fact" data-i18n-zh="转写识别都在本机" data-i18n-en="On-device transcription">转写识别都在本机</span>
             <span class="fact" data-i18n-zh="不占 Dock、不弹窗口" data-i18n-en="No Dock icon, no windows">不占 Dock、不弹窗口</span>
+            <span class="fact" data-i18n-zh="实时对话 · 日历 · 提醒事项" data-i18n-en="Live conversation · calendar · reminders">实时对话 · 日历 · 提醒事项</span>
           </div>
         </div>
 
@@ -521,8 +522,8 @@
           <h2 class="section-title"
               data-i18n-zh="说句中文，剩下的交给它" data-i18n-en="Say it in Chinese — Kiki takes it from there">说句中文，剩下的交给它</h2>
           <p class="section-sub"
-             data-i18n-zh="回答、指路、点击、滚动、输入，都真实发生在你的屏幕上，每一步都看得见。"
-             data-i18n-en="Answers, pointing, clicking, scrolling, typing — all happening for real on your screen, every step in sight.">回答、指路、点击、滚动、输入，都真实发生在你的屏幕上，每一步都看得见。</p>
+             data-i18n-zh="回答、指路、点击、滚动、输入，还有日历、提醒事项、常用地和实时对话——每一步都看得见，该确认的会先问你。"
+             data-i18n-en="Answers, pointing, clicking, scrolling, typing — plus calendar, reminders, named places and live conversation. Every step in sight, and it asks before it writes anything.">回答、指路、点击、滚动、输入，还有日历、提醒事项、常用地和实时对话——每一步都看得见，该确认的会先问你。</p>
         </div>
 
         <div class="feature-grid">
@@ -549,8 +550,35 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>
             </div>
             <h3 data-i18n-zh="多步任务，自己走完" data-i18n-en="Multi-step, all the way">多步任务，自己走完</h3>
-            <p data-i18n-zh="一句话交给它一串操作：每做完一步，它重新看一眼屏幕，再决定下一步，最多连做 20 步。上下文自动折叠，面板上能看到它「脑子用了多少」。"
-               data-i18n-en="Hand it a chain of actions in one sentence: after each step it looks at the screen again before deciding the next, up to 20 steps deep. The context folds itself, and the panel shows how much of its &lsquo;brain&rsquo; is in use.">一句话交给它一串操作：每做完一步，它重新看一眼屏幕，再决定下一步，最多连做 20 步。上下文自动折叠，面板上能看到它「脑子用了多少」。</p>
+            <p data-i18n-zh="一句话交给它一串操作：先拆成几步显示在屏幕上的任务浮层里，每做完一步它重新看一眼屏幕再决定下一步，最多连做 200 步；收尾前还会对照你的原话检查有没有没做完的。要你亲手做的事（登录、验证码、付款）会单独列一行等你。上下文自动折叠，面板上能看到它「脑子用了多少」。"
+               data-i18n-en="Hand it a chain of actions in one sentence: it breaks them into a floating checklist, looks at the screen again after each step before deciding the next, up to 200 steps, and before finishing checks your original ask for anything left undone. Anything only you can do (sign-in, verification code, payment) gets its own waiting row. The context folds itself, and the panel shows how much of its &lsquo;brain&rsquo; is in use.">一句话交给它一串操作：先拆成几步显示在屏幕上的任务浮层里，每做完一步它重新看一眼屏幕再决定下一步，最多连做 200 步；收尾前还会对照你的原话检查有没有没做完的。要你亲手做的事（登录、验证码、付款）会单独列一行等你。上下文自动折叠，面板上能看到它「脑子用了多少」。</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.9-.9L3 21l1.9-4.6A8.3 8.3 0 0 1 3.5 11a8.4 8.4 0 0 1 9-8.4 8.4 8.4 0 0 1 8.5 8.9z"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="14.5" x2="13" y2="14.5"/></svg>
+            </div>
+            <h3 data-i18n-zh="实时对话，随时插话" data-i18n-en="Live Conversation, always listening">实时对话，随时插话</h3>
+            <p data-i18n-zh="不想一直按着快捷键？打开「实时对话」（Option+Tab 随时开关），说一声「Kiki」就能提要求。任务跑到一半也能插话：改主意、加条件、叫停，或者把新任务排到后面，它都接得住。"
+               data-i18n-en="Don't want to hold the keys? Turn on Live Conversation (Option+Tab toggles it anywhere) and just say &ldquo;Kiki&rdquo;. Even mid-task you can interrupt: change your mind, add a condition, call it off, or queue the next task behind this one.">不想一直按着快捷键？打开「实时对话」（Option+Tab 随时开关），说一声「Kiki」就能提要求。任务跑到一半也能插话：改主意、加条件、叫停，或者把新任务排到后面，它都接得住。</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="16" y1="3" x2="16" y2="7"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="3" y1="11" x2="21" y2="11"/><polyline points="9 16 11 18 15 14"/></svg>
+            </div>
+            <h3 data-i18n-zh="日历、提醒事项，替你记着" data-i18n-en="Calendar and reminders, handled">日历、提醒事项，替你记着</h3>
+            <p data-i18n-zh="问它今天有什么日程、下一个会几点；说「明天下午三点开会」，它会先准备一张确认卡片，你点了确认才写进日历。提醒事项也能查、能加、能改、能删，同样先确认再动；打开「自动做」，能在电脑上独立完成的提醒它会自己做完再勾掉。"
+               data-i18n-en="Ask what's on today or when the next meeting starts; say &ldquo;meeting tomorrow at 3&rdquo; and it prepares a confirmation card — nothing is written until you confirm. Reminders can be searched, added, edited and deleted the same way. Turn on auto-work and reminders it can finish on this Mac get done and ticked off on their own.">问它今天有什么日程、下一个会几点；说「明天下午三点开会」，它会先准备一张确认卡片，你点了确认才写进日历。提醒事项也能查、能加、能改、能删，同样先确认再动；打开「自动做」，能在电脑上独立完成的提醒它会自己做完再勾掉。</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            </div>
+            <h3 data-i18n-zh="常用地，和听得懂你的词表" data-i18n-en="Named places and a vocabulary that learns">常用地，和听得懂你的词表</h3>
+            <p data-i18n-zh="把「公司」「家」存成常用地，说一句「去公司」它就知道地址；听错的词只要纠正一次（或从屏幕上读到正确写法），它会记进语音词表，下次按住说话或实时对话时优先认出来。面板里都能查看和管理。"
+               data-i18n-en="Save places like &ldquo;office&rdquo; or &ldquo;home&rdquo; as named locations and &ldquo;go to the office&rdquo; just knows the address. Correct a misheard word once (or let it learn the spelling from your screen) and it joins the speech vocabulary, so hold-to-talk and Live Conversation recognise it next time — all manageable from the panel.">把「公司」「家」存成常用地，说一句「去公司」它就知道地址；听错的词只要纠正一次（或从屏幕上读到正确写法），它会记进语音词表，下次按住说话或实时对话时优先认出来。面板里都能查看和管理。</p>
           </div>
 
           <div class="feature-card">
@@ -576,8 +604,8 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
             </div>
             <h3 data-i18n-zh="命令行也能编排" data-i18n-en="Scriptable from the CLI">命令行也能编排</h3>
-            <p data-i18n-zh="懂命令行的话，语音那套都能写成脚本：<code>kiki command</code> 一次编排一串手势——11 个子命令（单击、双击、三击、右键、四向滚动、拖拽、输入、按键）不花一分钱；<code>kiki screenshot</code>、<code>kiki locate</code> 只读看屏幕，安静不动手。"
-               data-i18n-en="If you live in a terminal, the whole thing scripts: <code>kiki command</code> chains gestures — 11 subcommands (click, double-click, triple-click, right-click, four-way scroll, drag, type, key) cost nothing at all; <code>kiki screenshot</code> and <code>kiki locate</code> look at the screen read-only, without touching anything.">懂命令行的话，语音那套都能写成脚本：<code>kiki command</code> 一次编排一串手势——11 个子命令（单击、双击、三击、右键、四向滚动、拖拽、输入、按键）不花一分钱；<code>kiki screenshot</code>、<code>kiki locate</code> 只读看屏幕，安静不动手。</p>
+            <p data-i18n-zh="懂命令行的话，语音那套都能写成脚本：<code>kiki command</code> 一次编排一串手势——11 个子命令（单击、双击、三击、右键、四向滚动、拖拽、输入、按键）不花一分钱；<code>kiki screenshot</code>、<code>kiki locate</code> 只读看屏幕，安静不动手。终端里每条记录带时间，按住 Control+Option 还能打断正在跑的那一轮。"
+               data-i18n-en="If you live in a terminal, the whole thing scripts: <code>kiki command</code> chains gestures — 11 subcommands (click, double-click, triple-click, right-click, four-way scroll, drag, type, key) cost nothing at all; <code>kiki screenshot</code> and <code>kiki locate</code> look at the screen read-only, without touching anything. Transcript lines are timestamped, and holding Control+Option interrupts a running command.">懂命令行的话，语音那套都能写成脚本：<code>kiki command</code> 一次编排一串手势——11 个子命令（单击、双击、三击、右键、四向滚动、拖拽、输入、按键）不花一分钱；<code>kiki screenshot</code>、<code>kiki locate</code> 只读看屏幕，安静不动手。终端里每条记录带时间，按住 Control+Option 还能打断正在跑的那一轮。</p>
           </div>
         </div>
 
@@ -636,13 +664,14 @@
             <div class="feature-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><polyline points="9 12 11 14 15 10"/></svg>
             </div>
-            <h3 data-i18n-zh="离开你 Mac 的，只有截图和那句话" data-i18n-en="Only a screenshot and your sentence ever leave">离开你 Mac 的，只有截图和那句话</h3>
-            <p data-i18n-zh="转写、朗读、抓屏、认字，全在你本机完成——不联网也能把话转成字。唯一的凭据是你自己的 DeepSeek API Key，锁在 macOS 钥匙串里；没有账号，也没有别人的服务器。"
-               data-i18n-en="Transcription, speech, screen capture, text recognition — all on-device, and transcription even works offline. The only credential is your own DeepSeek API key, locked in the macOS Keychain. No account, no one else's server.">转写、朗读、抓屏、认字，全在你本机完成——不联网也能把话转成字。唯一的凭据是你自己的 DeepSeek API Key，锁在 macOS 钥匙串里；没有账号，也没有别人的服务器。</p>
+            <h3 data-i18n-zh="离开你 Mac 的，只有你要它处理的内容" data-i18n-en="Only what you ask it to handle ever leaves">离开你 Mac 的，只有你要它处理的内容</h3>
+            <p data-i18n-zh="转写、朗读、抓屏、认字，全在你本机完成——不联网也能把话转成字。离开你 Mac 的只有截图、你说的话，以及你让它查询或记录时涉及的日历、提醒事项内容。唯一的凭据是你自己的 DeepSeek API Key，保存在本机设置里；常用地、语音词表也存在本机，没有账号，也没有别人的服务器。"
+               data-i18n-en="Transcription, speech, screen capture and text recognition all run on-device — transcription even works offline. Only screenshots, your words, and whatever calendar or reminder content you ask it to read or record ever leave your Mac. The only credential is your own DeepSeek API key, kept in this Mac's settings; named places and the speech vocabulary stay local too. No account, no one else's server.">转写、朗读、抓屏、认字，全在你本机完成——不联网也能把话转成字。离开你 Mac 的只有截图、你说的话，以及你让它查询或记录时涉及的日历、提醒事项内容。唯一的凭据是你自己的 DeepSeek API Key，保存在本机设置里；常用地、语音词表也存在本机，没有账号，也没有别人的服务器。</p>
             <div class="tags">
               <span class="tag" data-i18n-zh="转写在本机" data-i18n-en="Transcription on-device">转写在本机</span>
               <span class="tag" data-i18n-zh="认字在本机" data-i18n-en="Recognition on-device">认字在本机</span>
               <span class="tag" data-i18n-zh="无账号、无服务器" data-i18n-en="No account, no server">无账号、无服务器</span>
+              <span class="tag" data-i18n-zh="日历提醒写入先确认" data-i18n-en="Calendar &amp; reminder writes need confirmation">日历提醒写入先确认</span>
             </div>
           </div>
 
@@ -651,12 +680,12 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M14.5 9.5A2.5 2.5 0 0 0 12 8c-1.4 0-2.5.8-2.5 2s1.1 2 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2a2.5 2.5 0 0 1-2.5-1.5"/></svg>
             </div>
             <h3 data-i18n-zh="花钱吗？只花你自己的用量" data-i18n-en="Costs? Just your own API usage">花钱吗？只花你自己的用量</h3>
-            <p data-i18n-zh="应用本体开源、不收费。语音、手势、命令行都不花钱；只有让模型动脑的时候，才走你自己的 DeepSeek 账号——用多少花多少。模型还能选：默认 Flash 快而省，V4 Pro 更聪明。"
-               data-i18n-en="The app itself is open source and costs nothing. Voice, gestures, and the CLI cost nothing either; only when the model has to think does it use your own DeepSeek account — pay for what you use. And you pick the model: Flash (default) for fast and light, V4 Pro for more brains.">应用本体开源、不收费。语音、手势、命令行都不花钱；只有让模型动脑的时候，才走你自己的 DeepSeek 账号——用多少花多少。模型还能选：默认 Flash 快而省，V4 Pro 更聪明。</p>
+            <p data-i18n-zh="应用本体开源、不收费。语音、手势、命令行都不花钱；只有让模型动脑的时候，才走你自己的 DeepSeek 账号——用多少花多少。默认的 Flash 模型快而省，看图、动手、查日程都用它。"
+               data-i18n-en="The app itself is open source and costs nothing. Voice, gestures, and the CLI cost nothing either; only when the model has to think does it use your own DeepSeek account — pay for what you use. The default Flash model is fast and light, handling screens, actions and calendar lookups alike.">应用本体开源、不收费。语音、手势、命令行都不花钱；只有让模型动脑的时候，才走你自己的 DeepSeek 账号——用多少花多少。默认的 Flash 模型快而省，看图、动手、查日程都用它。</p>
             <div class="tags">
               <span class="tag" data-i18n-zh="手势命令不花钱" data-i18n-en="Gestures cost nothing">手势命令不花钱</span>
               <span class="tag" data-i18n-zh="只用自己的 Key" data-i18n-en="Your own key only">只用自己的 Key</span>
-              <span class="tag">Flash / V4 Pro</span>
+              <span class="tag">DeepSeek Flash</span>
             </div>
           </div>
         </div>
@@ -691,8 +720,8 @@
           <div class="step">
             <div class="step-num">3</div>
             <h3 data-i18n-zh="给权限，填上 Key" data-i18n-en="Grant permissions, add your key">给权限，填上 Key</h3>
-            <p data-i18n-zh="面板会逐条告诉你缺哪项权限、现在走到哪一步；再把你的 DeepSeek API Key 填进去（存在钥匙串里）。就绪——按住 Control+Option 说话。"
-               data-i18n-en="The panel walks you through each permission and where you are; then paste in your DeepSeek API key (it goes to the Keychain). Done — hold Control+Option and talk.">面板会逐条告诉你缺哪项权限、现在走到哪一步；再把你的 DeepSeek API Key 填进去（存在钥匙串里）。就绪——按住 Control+Option 说话。</p>
+            <p data-i18n-zh="面板会逐条告诉你缺哪项权限、现在走到哪一步；再把你的 DeepSeek API Key 填进去（保存在本机设置里）。日历、提醒事项、定位这些用到时再按需开启。就绪——按住 Control+Option 说话。"
+               data-i18n-en="The panel walks you through each permission and where you are; then paste in your DeepSeek API key (kept in this Mac's settings). Calendar, reminders and location can be enabled later when you need them. Done — hold Control+Option and talk.">面板会逐条告诉你缺哪项权限、现在走到哪一步；再把你的 DeepSeek API Key 填进去（保存在本机设置里）。日历、提醒事项、定位这些用到时再按需开启。就绪——按住 Control+Option 说话。</p>
           </div>
         </div>
 
@@ -731,20 +760,32 @@
           <details>
             <summary data-i18n-zh="要花钱吗？" data-i18n-en="Does it cost anything?">要花钱吗？</summary>
             <p class="faq-a"
-               data-i18n-zh="Kiki 本体不收费，MIT 协议开源。语音、手势、命令行都不花钱；唯一的开销是你自己的 DeepSeek 用量——Flash 很省，V4 Pro 更聪明，也更费一点。"
-               data-i18n-en="Kiki itself costs nothing and is MIT-licensed. Voice, gestures, and the CLI cost nothing. The only spend is your own DeepSeek usage — Flash is very light; V4 Pro is smarter and costs a little more.">Kiki 本体不收费，MIT 协议开源。语音、手势、命令行都不花钱；唯一的开销是你自己的 DeepSeek 用量——Flash 很省，V4 Pro 更聪明，也更费一点。</p>
+               data-i18n-zh="Kiki 本体不收费，MIT 协议开源。语音、手势、命令行都不花钱；唯一的开销是你自己的 DeepSeek 用量——默认的 Flash 模型很省。"
+               data-i18n-en="Kiki itself costs nothing and is MIT-licensed. Voice, gestures, and the CLI cost nothing. The only spend is your own DeepSeek usage — the default Flash model is very light.">Kiki 本体不收费，MIT 协议开源。语音、手势、命令行都不花钱；唯一的开销是你自己的 DeepSeek 用量——默认的 Flash 模型很省。</p>
           </details>
           <details>
             <summary data-i18n-zh="它能看到我屏幕上的一切吗？" data-i18n-en="Can it see everything on my screen?">它能看到我屏幕上的一切吗？</summary>
             <p class="faq-a"
-               data-i18n-zh="它只在需要的时候抓取屏幕来认字、找位置；离开你 Mac 的，只有截图和你说出的那句话。转写、朗读、抓屏、认字全在本机完成，不联网也能把话转成字。"
-               data-i18n-en="It captures the screen only when it needs to read and locate things — and only a screenshot and your spoken sentence ever leave your Mac. Transcription, speech, capture, and recognition all run on-device; transcription even works offline.">它只在需要的时候抓取屏幕来认字、找位置；离开你 Mac 的，只有截图和你说出的那句话。转写、朗读、抓屏、认字全在本机完成，不联网也能把话转成字。</p>
+               data-i18n-zh="它只在需要的时候抓取屏幕来认字、找位置；离开你 Mac 的，只有截图、你说的话，以及你让它查询或记录时涉及的日历、提醒事项内容。转写、朗读、抓屏、认字全在本机完成，不联网也能把话转成字。"
+               data-i18n-en="It captures the screen only when it needs to read and locate things — and only screenshots, your words, and whatever calendar or reminder content you ask it to read or record ever leave your Mac. Transcription, speech, capture, and recognition all run on-device; transcription even works offline.">它只在需要的时候抓取屏幕来认字、找位置；离开你 Mac 的，只有截图、你说的话，以及你让它查询或记录时涉及的日历、提醒事项内容。转写、朗读、抓屏、认字全在本机完成，不联网也能把话转成字。</p>
           </details>
           <details>
             <summary data-i18n-zh="要注册账号吗？" data-i18n-en="Do I need an account?">要注册账号吗？</summary>
             <p class="faq-a"
-               data-i18n-zh="不用。没有账号、没有服务器、没有登录——唯一的凭据是你自己的 DeepSeek API Key，存在 macOS 钥匙串里。"
-               data-i18n-en="No. No account, no server, no sign-in — the only credential is your own DeepSeek API key, kept in the macOS Keychain.">不用。没有账号、没有服务器、没有登录——唯一的凭据是你自己的 DeepSeek API Key，存在 macOS 钥匙串里。</p>
+               data-i18n-zh="不用。没有账号、没有服务器、没有登录——唯一的凭据是你自己的 DeepSeek API Key，保存在本机设置里。"
+               data-i18n-en="No. No account, no server, no sign-in — the only credential is your own DeepSeek API key, kept in this Mac's settings.">不用。没有账号、没有服务器、没有登录——唯一的凭据是你自己的 DeepSeek API Key，保存在本机设置里。</p>
+          </details>
+          <details>
+            <summary data-i18n-zh="实时对话怎么开？会一直听吗？" data-i18n-en="How does Live Conversation work? Is it always listening?">实时对话怎么开？会一直听吗？</summary>
+            <p class="faq-a"
+               data-i18n-zh="在面板里打开「实时对话」，或在任何地方按 Option+Tab 开关。打开后麦克风会一直听，只有叫它「Kiki」或直接对它下指令时才会行动；任务进行中也能插话改主意、叫停，或者把新任务排到后面。再按一次 Option+Tab 就关掉。"
+               data-i18n-en="Turn it on in the panel, or toggle it anywhere with Option+Tab. While it's on, the microphone listens and Kiki only acts when you call its name or give it an instruction; mid-task you can change your mind, call it off, or queue another task behind it. Press Option+Tab again to turn it off.">在面板里打开「实时对话」，或在任何地方按 Option+Tab 开关。打开后麦克风会一直听，只有叫它「Kiki」或直接对它下指令时才会行动；任务进行中也能插话改主意、叫停，或者把新任务排到后面。再按一次 Option+Tab 就关掉。</p>
+          </details>
+          <details>
+            <summary data-i18n-zh="能帮我记日程和提醒吗？" data-i18n-en="Can it manage my calendar and reminders?">能帮我记日程和提醒吗？</summary>
+            <p class="faq-a"
+               data-i18n-zh="可以。说「明天下午三点开会」，它会先准备一张确认卡片，你点了确认才写进日历；提醒事项也能查、加、改、删，同样先确认再执行。打开「自动做」后，能在电脑上独立完成的提醒它会自己做完再勾掉。这些都需要你在设置里授权对应的日历或清单，也可以随时关掉。"
+               data-i18n-en="Yes. Say &ldquo;meeting tomorrow at 3&rdquo; and it prepares a confirmation card — nothing is written to your calendar until you confirm. Reminders can be searched, added, edited and deleted the same way. With auto-work turned on, reminders it can finish on this Mac get done and ticked off on their own. All of this needs you to grant the matching calendar or list in settings, and can be switched off anytime.">可以。说「明天下午三点开会」，它会先准备一张确认卡片，你点了确认才写进日历；提醒事项也能查、加、改、删，同样先确认再执行。打开「自动做」后，能在电脑上独立完成的提醒它会自己做完再勾掉。这些都需要你在设置里授权对应的日历或清单，也可以随时关掉。</p>
           </details>
           <details>
             <summary data-i18n-zh="它会不会误删我的东西？" data-i18n-en="Can it delete things by mistake?">它会不会误删我的东西？</summary>
