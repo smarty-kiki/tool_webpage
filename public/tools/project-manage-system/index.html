@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n-zh="软件流水线平台 — 需求到发布的过程管理"
+         data-i18n-en="Software Pipeline — process management from requirement to release">软件流水线平台 — 需求到发布的过程管理</title>
+  <meta name="description"
+        data-i18n-zh="软件流水线平台：需求、开发 BUG、生产缺陷、测试用例、测试任务、版本与项目知识集中在一条交付流水线上。状态流转自动留痕、版本发布即定稿；网页只读展示，写操作通过开放接口与 PMS Skill 完成，AI 编程助手可直接认领需求、开发并流转待验收。"
+        data-i18n-en="Software Pipeline puts requirements, dev bugs, prod defects, test cases, test tasks, versions, and project knowledge on one delivery pipeline: every status change is logged and a release freezes the version's knowledge. The web view is read-only; writes go through the open API and PMS Skill, so an AI coding assistant can claim requirements, build them, and hand off for review.">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/project-manage-system.svg">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+  <style>
+    /* ============================================================
+       软件流水线平台页专属：Hero 流水线工作台 + 八节点流水线 + 工具链终端
+       ============================================================ */
+
+    /* -- Hero 右侧：深色流水线工作台 -- */
+    .pm-stage { position: relative; padding-bottom: 84px; min-width: 0; }
+
+    .pm-board {
+      position: relative;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background:
+        radial-gradient(420px 300px at 20% -8%, rgba(79, 110, 247, 0.34), transparent 68%),
+        linear-gradient(160deg, #141a34 0%, #0c1024 66%);
+      box-shadow: 0 30px 80px rgba(24, 34, 86, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      color: #e9eefb;
+    }
+
+    .pm-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 11px;
+      min-width: 0;
+    }
+    .pm-dots { display: flex; gap: 5px; flex: none; margin-right: 2px; }
+    .pm-dots i { width: 8px; height: 8px; border-radius: 50%; background: #ff5f57; }
+    .pm-dots i:nth-child(2) { background: #febc2e; }
+    .pm-dots i:nth-child(3) { background: #28c840; }
+    .pm-top-name { font-weight: 700; white-space: nowrap; }
+    .pm-top-proj { color: #8b97b5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pm-ver {
+      margin-left: auto;
+      flex: none;
+      font-size: 9px;
+      font-weight: 700;
+      color: #b6c2ff;
+      background: rgba(79, 110, 247, 0.16);
+      border: 1px solid rgba(124, 140, 255, 0.38);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+    .pm-live {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #63e6be;
+      white-space: nowrap;
+    }
+    .pm-live i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #63e6be;
+      animation: pmBlink 1.8s ease-in-out infinite;
+    }
+    @keyframes pmBlink {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.25; }
+    }
+
+    .pm-body {
+      display: grid;
+      grid-template-columns: 102px 1fr;
+      min-height: 336px;
+    }
+    .pm-side {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px 7px;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.015);
+    }
+    .pm-side-label {
+      padding: 7px 8px 3px;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #5f6c8c;
+    }
+    .pm-nav {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      color: #9aa6c2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pm-nav.is-active {
+      color: #fff;
+      font-weight: 600;
+      background: rgba(79, 110, 247, 0.22);
+      box-shadow: inset -3px 0 0 #6d8aff;
+    }
+
+    .pm-main { padding: 11px 12px 13px; min-width: 0; }
+    .pm-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pm-head-title { font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .pm-scope {
+      font-size: 9px;
+      color: #8b97b5;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+    .pm-scope b { color: #c9d4ff; font-weight: 700; }
+
+    .pm-groups {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      align-items: start;
+    }
+    .pm-group { min-width: 0; }
+    .pm-group-head { margin-bottom: 6px; padding: 0 1px; }
+    .pm-group-name { display: block; font-size: 9.5px; font-weight: 800; color: #cfd8f5; white-space: nowrap; }
+    .pm-group-sub {
+      display: block;
+      margin-top: 1px;
+      font-size: 8px;
+      color: #6f7c9a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pm-node {
+      position: relative;
+      margin-bottom: 7px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.035);
+      animation: pmNodePulse 8s linear infinite;
+      animation-delay: calc(var(--i, 0) * 0.42s);
+    }
+    .pm-node:last-child { margin-bottom: 0; }
+    .pm-node + .pm-node::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -8px;
+      width: 1px;
+      height: 8px;
+      background: rgba(145, 162, 214, 0.28);
+    }
+    @keyframes pmNodePulse {
+      0%, 100% { border-color: rgba(255, 255, 255, 0.07); background: rgba(255, 255, 255, 0.035); box-shadow: none; }
+      5%, 13% { border-color: rgba(124, 140, 255, 0.7); background: rgba(79, 110, 247, 0.17); box-shadow: 0 0 16px rgba(79, 110, 247, 0.26); }
+    }
+    .pm-node-head {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #e6ecfa;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .pm-idx {
+      flex: none;
+      width: 13px;
+      height: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      background: rgba(124, 140, 255, 0.2);
+      color: #aab8ff;
+      font-size: 7.5px;
+      font-weight: 800;
+      font-style: normal;
+    }
+    .pm-rows { display: flex; flex-direction: column; gap: 2px; }
+    .pm-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 8.5px;
+      color: #8b97b5;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .pm-row b { font-size: 10px; font-weight: 700; color: #dfe6fa; font-variant-numeric: tabular-nums; }
+    .pm-stack { display: inline-flex; gap: 4px; font-size: 9px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .pm-up { color: #63e6be; }
+    .pm-down { color: #ff9a92; }
+
+    .pm-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.018);
+      font-size: 9px;
+      color: #7f8dab;
+    }
+    .pm-foot b { color: #aab8ff; font-weight: 700; }
+
+    /* -- 浮在工作台左下的 AI 协作卡 -- */
+    .pm-ai {
+      position: absolute;
+      left: -12px;
+      bottom: 2px;
+      z-index: 5;
+      width: min(286px, 88%);
+      padding: 12px 14px 11px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid rgba(79, 110, 247, 0.22);
+      box-shadow: 0 22px 54px rgba(35, 52, 120, 0.2), 0 2px 8px rgba(35, 52, 120, 0.06);
+      color: #1b2438;
+    }
+    .pm-ai-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #4f6ef7;
+    }
+    .pm-ai-spark { color: #7c6bff; }
+    .pm-ai-text { margin-bottom: 8px; font-size: 12.5px; font-weight: 600; line-height: 1.5; color: #1e293b; }
+    .pm-ai-text code {
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(79, 110, 247, 0.09);
+      color: #3b5de7;
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 11px;
+    }
+    .pm-ai-result {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: #eaf9f2;
+      color: #0f7a58;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pm-ai-dot {
+      flex: none;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #1bb67c;
+      box-shadow: 0 0 0 3px rgba(27, 182, 124, 0.16);
+    }
+
+    /* ============================================================
+       正文：八节点流水线 / 工具链 / 终端示例
+       ============================================================ */
+
+    /* -- 三阶段八节点 -- */
+    .pm-stages {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .pm-stagegroup {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 22px 10px;
+    }
+    .pm-stagegroup-head {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pm-stagegroup-name { font-size: 16.5px; font-weight: 800; }
+    .pm-stagegroup-sub { font-size: 12px; color: var(--muted); }
+    .pm-step-item {
+      display: flex;
+      gap: 12px;
+      padding: 13px 0;
+      border-top: 1px dashed var(--border);
+    }
+    .pm-step-item:first-of-type { border-top: 0; }
+    .pm-step-idx {
+      flex: none;
+      width: 24px;
+      height: 24px;
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .pm-step-title { font-size: 14.5px; font-weight: 700; margin-bottom: 3px; }
+    .pm-step-desc { font-size: 13px; color: var(--muted); line-height: 1.65; }
+    .pm-stages-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .pm-stages-note b { color: var(--accent-ink); font-weight: 700; }
+
+    /* -- 工具链三卡 -- */
+    .pm-tools {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+    }
+    .pm-tool {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      transition: transform 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .pm-tool:hover {
+      transform: translateY(-3px);
+      border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+      background: var(--card-hover);
+    }
+    .pm-tool-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .pm-tool-icon {
+      width: 38px;
+      height: 38px;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+    .pm-tool-icon svg { width: 19px; height: 19px; }
+    .pm-tool-name { font-size: 16px; font-weight: 800; }
+    .pm-tool-tag {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+      border-radius: 999px;
+      padding: 2px 9px;
+      white-space: nowrap;
+    }
+    .pm-tool p { font-size: 14.5px; color: var(--muted); }
+
+    .pm-terminal {
+      margin-top: 24px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background:
+        radial-gradient(420px 240px at 10% -10%, rgba(79, 110, 247, 0.26), transparent 70%),
+        linear-gradient(160deg, #141a34 0%, #0d1126 70%);
+      box-shadow: 0 24px 60px rgba(24, 34, 86, 0.22);
+      overflow: hidden;
+      color: #e9eefb;
+    }
+    .pm-term-bar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 11.5px;
+      color: #93a0be;
+    }
+    .pm-term-bar b { color: #c9d4ff; font-weight: 700; }
+    .pm-term-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 18px;
+      padding: 16px 18px 18px;
+      font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+    }
+    .pm-term-line { display: flex; gap: 8px; min-width: 0; }
+    .pm-term-line .prompt { flex: none; color: #7d8cff; font-weight: 700; }
+    .pm-term-line .txt { color: #ccd4ea; }
+    .pm-term-line .res { color: #63e6be; }
+
+    @media (max-width: 920px) {
+      .pm-terminal { margin-top: 20px; }
+    }
+    @media (max-width: 760px) {
+      .pm-term-body { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .pm-stage { padding-bottom: 76px; }
+      .pm-body { grid-template-columns: 1fr; min-height: 0; }
+      .pm-side { display: none; }
+      .pm-top-proj, .pm-top-sep { display: none; }
+      .pm-groups { gap: 5px; }
+      .pm-node { padding: 6px 6px; }
+      .pm-group-sub { display: none; }
+      .pm-ai { left: 0; width: min(262px, 94%); }
+      .pm-stages { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body style="--accent: #4f6ef7; --btn-text: #ffffff;">
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="back-link" href="../../">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        <span data-i18n-zh="所有工具" data-i18n-en="All tools">所有工具</span>
+      </a>
+      <div class="nav-right">
+        <a class="btn btn-primary btn-sm" href="https://project.yao-yang.cn/" target="_blank" rel="noopener"
+           data-i18n-zh="打开网站" data-i18n-en="Open site">打开网站</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============ Hero ============ -->
+    <section class="hero">
+      <canvas id="hero-gl" aria-hidden="true"
+              data-mode="sop" data-colors="#4f6ef7,#8fa6ff,#7c6bff"></canvas>
+      <div class="container hero-inner">
+
+        <div class="hero-copy">
+          <div class="hero-app">
+            <img src="../../assets/img/project-manage-system.svg" alt="软件流水线平台">
+            <div>
+              <div class="hero-app-name" data-i18n-zh="软件流水线平台" data-i18n-en="Software Pipeline">软件流水线平台</div>
+              <div class="hero-app-cat" data-i18n-zh="网页应用 · 打开即用" data-i18n-en="Web app · Right in your browser">网页应用 · 打开即用</div>
+            </div>
+          </div>
+          <h1 class="hero-title"
+              data-i18n-zh="需求到发布，<br><em>一条流水线管到底。</em>"
+              data-i18n-en="From requirement to release,<br><em>one pipeline runs it all.</em>">需求到发布，<br><em>一条流水线管到底。</em></h1>
+          <p class="hero-sub"
+             data-i18n-zh="需求、开发 BUG、生产缺陷、测试用例、测试任务、版本与项目知识，全在同一条交付流水线上：状态流转自动留痕，版本发布即定稿。网页只读呈现唯一事实，写操作交给开放接口与 PMS Skill，AI 编程助手也能直接认领需求、开发并回流。"
+             data-i18n-en="Requirements, dev bugs, prod defects, test cases, test tasks, versions, and project knowledge — all on one delivery pipeline where every status change is logged and every release freezes the record. The web view is read-only; writes go through the open API and PMS Skill, so an AI coding assistant can claim requirements, build them, and hand them back for review.">需求、开发 BUG、生产缺陷、测试用例、测试任务、版本与项目知识，全在同一条交付流水线上：状态流转自动留痕，版本发布即定稿。网页只读呈现唯一事实，写操作交给开放接口与 PMS Skill，AI 编程助手也能直接认领需求、开发并回流。</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="https://project.yao-yang.cn/" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              <span data-i18n-zh="打开软件流水线平台" data-i18n-en="Open Software Pipeline">打开软件流水线平台</span>
+            </a>
+            <a class="btn btn-ghost" href="#skill" data-i18n-zh="看看 AI 怎么接手" data-i18n-en="See how AI fits in">看看 AI 怎么接手</a>
+          </div>
+          <div class="facts">
+            <span class="fact" data-i18n-zh="邮箱验证码即开即用" data-i18n-en="Email-code sign-in, ready instantly">邮箱验证码即开即用</span>
+            <span class="fact" data-i18n-zh="页面只读展示" data-i18n-en="Read-only web view">页面只读展示</span>
+            <span class="fact" data-i18n-zh="开放接口 + PMS Skill" data-i18n-en="Open API + PMS Skill">开放接口 + PMS Skill</span>
+            <span class="fact" data-i18n-zh="版本发布即定稿" data-i18n-en="Releases freeze the record">版本发布即定稿</span>
+          </div>
+        </div>
+
+        <!-- 产品界面示意：流水线工作台（纯样式绘制，不使用真实数据） -->
+        <div class="pm-stage" aria-hidden="true">
+          <div class="theme-dark pm-board">
+            <div class="pm-top">
+              <span class="pm-dots"><i></i><i></i><i></i></span>
+              <span class="pm-top-name" data-i18n-zh="软件流水线平台" data-i18n-en="Software Pipeline">软件流水线平台</span>
+              <span class="pm-top-sep">/</span>
+              <span class="pm-top-proj" data-i18n-zh="门店管理项目" data-i18n-en="Store Ops project">门店管理项目</span>
+              <span class="pm-ver">v1.1.0 · <span data-i18n-zh="开发中" data-i18n-en="In development">开发中</span></span>
+              <span class="pm-live"><i></i><span data-i18n-zh="实时统计" data-i18n-en="Live stats">实时统计</span></span>
+            </div>
+
+            <div class="pm-body">
+              <div class="pm-side">
+                <span class="pm-side-label" data-i18n-zh="工作区" data-i18n-en="Workspace">工作区</span>
+                <span class="pm-nav" data-i18n-zh="项目概览" data-i18n-en="Overview">项目概览</span>
+                <span class="pm-nav is-active" data-i18n-zh="流水线" data-i18n-en="Pipeline">流水线</span>
+                <span class="pm-side-label" data-i18n-zh="工作项" data-i18n-en="Work items">工作项</span>
+                <span class="pm-nav" data-i18n-zh="需求" data-i18n-en="Requirements">需求</span>
+                <span class="pm-nav" data-i18n-zh="开发 BUG" data-i18n-en="Dev bugs">开发 BUG</span>
+                <span class="pm-nav" data-i18n-zh="生产缺陷" data-i18n-en="Prod defects">生产缺陷</span>
+                <span class="pm-side-label" data-i18n-zh="交付" data-i18n-en="Delivery">交付</span>
+                <span class="pm-nav" data-i18n-zh="测试用例" data-i18n-en="Test cases">测试用例</span>
+                <span class="pm-nav" data-i18n-zh="测试任务" data-i18n-en="Test tasks">测试任务</span>
+                <span class="pm-nav" data-i18n-zh="版本" data-i18n-en="Versions">版本</span>
+                <span class="pm-nav" data-i18n-zh="项目知识" data-i18n-en="Knowledge">项目知识</span>
+              </div>
+
+              <div class="pm-main">
+                <div class="pm-head">
+                  <span class="pm-head-title" data-i18n-zh="需求 → 发布" data-i18n-en="Requirement → Release">需求 → 发布</span>
+                  <span class="pm-scope"><span data-i18n-zh="统计范围" data-i18n-en="Scope">统计范围</span> <b>v1.1.0</b></span>
+                </div>
+
+                <div class="pm-groups">
+                  <!-- 开发阶段 -->
+                  <div class="pm-group">
+                    <div class="pm-group-head">
+                      <span class="pm-group-name" data-i18n-zh="开发阶段" data-i18n-en="Build">开发阶段</span>
+                      <span class="pm-group-sub" data-i18n-zh="需求 → 开发 → 精雕" data-i18n-en="Scope → Build → Polish">需求 → 开发 → 精雕</span>
+                    </div>
+                    <div class="pm-node" style="--i: 0;">
+                      <div class="pm-node-head"><i class="pm-idx">1</i><span data-i18n-zh="需求、生产缺陷" data-i18n-en="Requirements &amp; defects">需求、生产缺陷</span></div>
+                      <div class="pm-rows">
+                        <div class="pm-row"><span data-i18n-zh="需求" data-i18n-en="Requirements">需求</span><b>24</b></div>
+                        <div class="pm-row"><span data-i18n-zh="生产缺陷" data-i18n-en="Prod defects">生产缺陷</span><b>5</b></div>
+                      </div>
+                    </div>
+                    <div class="pm-node" style="--i: 1;">
+                      <div class="pm-node-head"><i class="pm-idx">2</i><span data-i18n-zh="开发" data-i18n-en="Development">开发</span></div>
+                      <div class="pm-rows">
+                        <div class="pm-row"><span data-i18n-zh="待开发" data-i18n-en="To do">待开发</span><b>8</b></div>
+                        <div class="pm-row"><span data-i18n-zh="开发中" data-i18n-en="In progress">开发中</span><b>3</b></div>
+                        <div class="pm-row"><span data-i18n-zh="待验收" data-i18n-en="To review">待验收</span><b>2</b></div>
+                      </div>
+                    </div>
+                    <div class="pm-node" style="--i: 2;">
+                      <div class="pm-node-head"><i class="pm-idx">3</i><span data-i18n-zh="精雕" data-i18n-en="Polish">精雕</span></div>
+                      <div class="pm-rows">
+                        <div class="pm-row"><span data-i18n-zh="已验收" data-i18n-en="Accepted">已验收</span><b>11</b></div>
+                        <div class="pm-row">
+                          <span data-i18n-zh="代码" data-i18n-en="Code">代码</span>
+                          <span class="pm-stack"><span class="pm-up">+1,284</span><span class="pm-down">-312</span></span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 测试阶段 -->
+                  <div class="pm-group">
+                    <div class="pm-group-head">
+                      <span class="pm-group-name" data-i18n-zh="测试阶段" data-i18n-en="Test">测试阶段</span>
+                      <span class="pm-group-sub" data-i18n-zh="用例 → 任务 → 修复 → 验收" data-i18n-en="Cases → Tasks → Fix → Verify">用例 → 任务 → 修复 → 验收</span>
+                    </div>
+                    <div class="pm-node" style="--i: 3;">
+                      <div class="pm-node-head"><i class="pm-idx">4</i><span data-i18n-zh="设计测试用例" data-i18n-en="Design cases">设计测试用例</span></div>
+                      <div class="pm-rows">
+                        <div class="pm-row"><span data-i18n-zh="总用例" data-i18n-en="Total">总用例</span><b>86</b></div>
+                        <div class="pm-row">
+                          <span data-i18n-zh="本次变化" data-i18n-en="Changed">本次变化</span>
+                          <span class="pm-stack"><span class="pm-up">+6</span><span class="pm-down">-2</span></span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="pm-node" style="--i: 4;">
+                      <div class="pm-node-head"><i class="pm-idx">5</i><span data-i18n-zh="测试任务执行" data-i18n-en="Run test tasks">测试任务执行</span></div>
+                      <div class="pm-rows">
+                        <div class="pm-row"><span data-i18n-zh="待执行" data-i18n-en="Pending">待执行</span><b>18</b></div>
+                        <div class="pm-row"><span data-i18n-zh="已执行" data-i18n-en="Done">已执行</span><b>52</b></div>
+                      </div>
+                    </div>
+                    <div class="pm-node" style="--i: 5;">
+                      <div class="pm-node-head"><i class="pm-idx">6</i><span data-i18n-zh="BUG 修复" data-i18n-en="Fix bugs">BUG 修复</span></div>
+                      <div class="pm-rows">
+                        <div class="pm-row"><span data-i18n-zh="待修复" data-i18n-en="To fix">待修复</span><b>4</b></div>
+                        <div class="pm-row"><span data-i18n-zh="修复中" data-i18n-en="Fixing">修复中</span><b>2</b></div>
+                        <div class="pm-row"><span data-i18n-zh="待验收" data-i18n-en="To verify">待验收</span><b>1</b></div>
+                      </div>
+                    </div>
+                    <div class="pm-node" style="--i: 6;">
+                      <div class="pm-node-head"><i class="pm-idx">7</i><span data-i18n-zh="BUG 验收" data-i18n-en="Verify bugs">BUG 验收</span></div>
+                      <div class="pm-rows">
+                        <div class="pm-row"><span data-i18n-zh="已验收" data-i18n-en="Accepted">已验收</span><b>15</b></div>
+                        <div class="pm-row"><span data-i18n-zh="通过用例" data-i18n-en="Cases passed">通过用例</span><b>52</b></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 发布阶段 -->
+                  <div class="pm-group">
+                    <div class="pm-group-head">
+                      <span class="pm-group-name" data-i18n-zh="发布阶段" data-i18n-en="Release">发布阶段</span>
+                      <span class="pm-group-sub" data-i18n-zh="验收通过后发布交付" data-i18n-en="Ship once verified">验收通过后发布交付</span>
+                    </div>
+                    <div class="pm-node" style="--i: 7;">
+                      <div class="pm-node-head"><i class="pm-idx">8</i><span data-i18n-zh="发布" data-i18n-en="Release">发布</span></div>
+                      <div class="pm-rows">
+                        <div class="pm-row"><span data-i18n-zh="版本发布" data-i18n-en="Release">版本发布</span><b data-i18n-zh="定稿" data-i18n-en="Frozen">定稿</b></div>
+                        <div class="pm-row"><span data-i18n-zh="知识快照" data-i18n-en="Snapshot">知识快照</span><b data-i18n-zh="只读" data-i18n-en="Read-only">只读</b></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pm-foot">
+              <span><b data-i18n-zh="每 5 秒" data-i18n-en="Every 5s">每 5 秒</b> <span data-i18n-zh="自动刷新 · 按版本口径统计" data-i18n-en="auto-refresh · counted per version">自动刷新 · 按版本口径统计</span></span>
+              <span data-i18n-zh="流水线 3 阶段 · 8 节点" data-i18n-en="3 stages · 8 nodes">流水线 3 阶段 · 8 节点</span>
+            </div>
+          </div>
+
+          <div class="pm-ai">
+            <div class="pm-ai-head"><span class="pm-ai-spark">✦</span><span>PMS Skill · <span data-i18n-zh="AI 编程助手" data-i18n-en="AI coding assistant">AI 编程助手</span></span></div>
+            <p class="pm-ai-text" data-i18n-zh="认领 <code>REQ-0000012</code>「导出报表按版本筛选」，开发完成后标记待验收。" data-i18n-en="Claim <code>REQ-0000012</code> &ldquo;filter exports by version&rdquo; and mark it for review when done.">认领 <code>REQ-0000012</code>「导出报表按版本筛选」，开发完成后标记待验收。</p>
+            <div class="pm-ai-result"><span class="pm-ai-dot"></span><span data-i18n-zh="已切分支 feature/REQ-0000012 → 提交合并 → 流转待验收" data-i18n-en="Branched feature/REQ-0000012 → committed &amp; merged → in review">已切分支 feature/REQ-0000012 → 提交合并 → 流转待验收</span></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ 为什么 ============ -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n-zh="为什么" data-i18n-en="Why">为什么</span>
+          <h2 class="section-title"
+              data-i18n-zh="研发的每一步都做了，<br>却<em>散落在各处</em>。"
+              data-i18n-en="Every step gets done —<br>but it's <em>scattered everywhere</em>.">研发的每一步都做了，<br>却<em>散落在各处</em>。</h2>
+          <p class="section-sub"
+             data-i18n-zh="需求在群里、BUG 在表格、用例在文档、版本靠记忆——过程看不见，结果也说不清。"
+             data-i18n-en="Requirements in chat, bugs in spreadsheets, test cases in docs, versions in someone's memory — the process is invisible and the result is hard to explain.">需求在群里、BUG 在表格、用例在文档、版本靠记忆——过程看不见，结果也说不清。</p>
+        </div>
+
+        <div class="pain-grid">
+          <div class="pain-card">
+            <h3 data-i18n-zh="「这一版到底包含了什么？」" data-i18n-en="&ldquo;What's actually in this release?&rdquo;">「这一版到底包含了什么？」</h3>
+            <p data-i18n-zh="上线前翻聊天记录、文档和表格拼凑答案，版本一多，谁也说不清当时到底交付了什么。"
+               data-i18n-en="Before launch you stitch an answer together from chats, docs, and spreadsheets. A few versions later, nobody can say what actually shipped.">上线前翻聊天记录、文档和表格拼凑答案，版本一多，谁也说不清当时到底交付了什么。</p>
+          </div>
+          <div class="pain-card">
+            <h3 data-i18n-zh="「这事儿卡在哪一步了？」" data-i18n-en="&ldquo;Where is this stuck?&rdquo;">「这事儿卡在哪一步了？」</h3>
+            <p data-i18n-zh="需求、开发、测试各说各的进度，要挨个问一圈才知道真实状态，延期往往最后才发现。"
+               data-i18n-en="Dev, QA, and product each report their own progress. You have to ask around to learn the real status — and delays surface last.">需求、开发、测试各说各的进度，要挨个问一圈才知道真实状态，延期往往最后才发现。</p>
+          </div>
+          <div class="pain-card">
+            <h3 data-i18n-zh="「单子还得人肉录」" data-i18n-en="&ldquo;Still typing tickets by hand&rdquo;">「单子还得人肉录」</h3>
+            <p data-i18n-zh="AI 已经能写代码了，却还要人在页面里点来点去建单、改状态、补记录——工具在拖后腿。"
+               data-i18n-en="AI can already write the code, yet someone still has to click through forms to file, update, and log every ticket. The tools are the bottleneck.">AI 已经能写代码了，却还要人在页面里点来点去建单、改状态、补记录——工具在拖后腿。</p>
+          </div>
+        </div>
+
+        <p class="pain-transition"
+           data-i18n-zh="软件流水线平台把每一步收进同一条线：<em>页面看全局，写操作交给接口和 AI。</em>"
+           data-i18n-en="Software Pipeline puts every step on one line: <em>the page shows the whole picture, the API and AI do the writing.</em>">软件流水线平台把每一步收进同一条线：<em>页面看全局，写操作交给接口和 AI。</em></p>
+      </div>
+    </section>
+
+    <!-- ============ 核心能力 ============ -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n-zh="核心能力" data-i18n-en="FEATURES">核心能力</span>
+          <h2 class="section-title"
+              data-i18n-zh="一条流水线上的<em>六件事</em>。"
+              data-i18n-en="Six things on <em>one pipeline</em>.">一条流水线上的<em>六件事</em>。</h2>
+          <p class="section-sub"
+             data-i18n-zh="从需求提出到版本发布，每一类工作项都在同一条时间线上，彼此关联、互相印证。"
+             data-i18n-en="From the first requirement to the release, every kind of work item sits on the same timeline — linked, traceable, and cross-checked.">从需求提出到版本发布，每一类工作项都在同一条时间线上，彼此关联、互相印证。</p>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+            </div>
+            <h3 data-i18n-zh="需求管理" data-i18n-en="Requirements">需求管理</h3>
+            <p data-i18n-zh="需求池统一收口，按版本规划推进；从待开发、开发中、待验收一路流转到已验收，每次状态变更自动留痕，谁在什么时候推进了什么一清二楚。"
+               data-i18n-en="A single requirement pool, planned by version. Items move from to-do through in-progress and to-review to accepted, and every status change is logged automatically — you can see exactly who moved what and when.">需求池统一收口，按版本规划推进；从待开发、开发中、待验收一路流转到已验收，每次状态变更自动留痕，谁在什么时候推进了什么一清二楚。</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.5a2 2 0 0 1 3.4 0l7.5 13a2 2 0 0 1-1.7 3H4.5a2 2 0 0 1-1.7-3z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <h3 data-i18n-zh="开发 BUG 与生产缺陷" data-i18n-en="Dev bugs &amp; prod defects">开发 BUG 与生产缺陷</h3>
+            <p data-i18n-zh="开发 BUG 提测、修复、验收闭环，关联所在版本与受影响的页面、接口和流程节点，影响面一查就到；线上问题进入生产缺陷池，成为下个版本的工作项。"
+               data-i18n-en="Dev bugs close the loop from report to fix to verification, linked to their version and the pages, APIs, and process nodes affected — impact is one glance away. Online issues flow into the prod-defect pool as work for the next version.">开发 BUG 提测、修复、验收闭环，关联所在版本与受影响的页面、接口和流程节点，影响面一查就到；线上问题进入生产缺陷池，成为下个版本的工作项。</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <h3 data-i18n-zh="测试用例与测试任务" data-i18n-en="Test cases &amp; test tasks">测试用例与测试任务</h3>
+            <p data-i18n-zh="用例按系统和模块沉淀，关联页面与接口；发起测试任务时冻结用例快照与测试点，逐条上报结果——不通过自动生成开发 BUG 并回填。"
+               data-i18n-en="Cases are organized by system and module and tied to pages and APIs. Starting a test task freezes a case snapshot and its test points; results are reported case by case — a failure automatically files a dev bug and links it back.">用例按系统和模块沉淀，关联页面与接口；发起测试任务时冻结用例快照与测试点，逐条上报结果——不通过自动生成开发 BUG 并回填。</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l7 4v6c0 4.6-2.9 8.4-7 10-4.1-1.6-7-5.4-7-10V6z"/><polyline points="9 12 11 14 15 10"/></svg>
+            </div>
+            <h3 data-i18n-zh="版本与发布 · 发布即定稿" data-i18n-en="Versions &amp; releases · ship to freeze">版本与发布 · 发布即定稿</h3>
+            <p data-i18n-zh="规划开发中版本，发布时把该版的知识与用例集合整份冻结、只读留存，成为后续迭代的基座；回看历史版本，看到的就是当时的样子。"
+               data-i18n-en="Plan a developing version; at release, its knowledge and test-case set are frozen together as read-only record — the base for the next iteration. Look back at any released version and you see it exactly as it was.">规划开发中版本，发布时把该版的知识与用例集合整份冻结、只读留存，成为后续迭代的基座；回看历史版本，看到的就是当时的样子。</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8"/><path d="M8 16h5"/></svg>
+            </div>
+            <h3 data-i18n-zh="项目知识资产" data-i18n-en="Project knowledge assets">项目知识资产</h3>
+            <p data-i18n-zh="角色、业务流程节点、系统、模块、页面与接口组成结构化资产树，随版本沉淀——既是团队的知识底稿，也是 AI 开发时最准确的上下文。"
+               data-i18n-en="Roles, business process nodes, systems, modules, pages, and APIs form a structured asset tree that accumulates with each version — the team's source of truth and the most accurate context for AI development.">角色、业务流程节点、系统、模块、页面与接口组成结构化资产树，随版本沉淀——既是团队的知识底稿，也是 AI 开发时最准确的上下文。</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            </div>
+            <h3 data-i18n-zh="项目概览与流水线视图" data-i18n-en="Overview &amp; pipeline view">项目概览与流水线视图</h3>
+            <p data-i18n-zh="一屏看清工作项分布、验收进度、用例通过率与测试任务；流水线按版本统计八个节点的数字与增减，每 5 秒自动刷新，卡在哪一步一眼可见。"
+               data-i18n-en="One screen for work-item distribution, acceptance progress, case pass rate, and test tasks. The pipeline counts all eight nodes per version — with additions and deletions — refreshing every five seconds so bottlenecks stand out.">一屏看清工作项分布、验收进度、用例通过率与测试任务；流水线按版本统计八个节点的数字与增减，每 5 秒自动刷新，卡在哪一步一眼可见。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 工作流：八个节点 ============ -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n-zh="工作流" data-i18n-en="WORKFLOW">工作流</span>
+          <h2 class="section-title"
+              data-i18n-zh="一条流水线，<em>八个节点</em>。"
+              data-i18n-en="One pipeline, <em>eight nodes</em>.">一条流水线，<em>八个节点</em>。</h2>
+          <p class="section-sub"
+             data-i18n-zh="开发、测试、发布三个阶段首尾相接：前一步的产出就是后一步的输入，数字彼此印证。"
+             data-i18n-en="Build, test, and release stages connect end to end: each step's output feeds the next, and the numbers cross-check one another.">开发、测试、发布三个阶段首尾相接：前一步的产出就是后一步的输入，数字彼此印证。</p>
+        </div>
+
+        <div class="pm-stages">
+          <div class="pm-stagegroup">
+            <div class="pm-stagegroup-head">
+              <span class="pm-stagegroup-name" data-i18n-zh="开发阶段" data-i18n-en="Build stage">开发阶段</span>
+              <span class="pm-stagegroup-sub" data-i18n-zh="需求与缺陷 → 开发 → 精雕" data-i18n-en="Scope → Build → Polish">需求与缺陷 → 开发 → 精雕</span>
+            </div>
+            <div class="pm-step-item">
+              <span class="pm-step-idx">1</span>
+              <div>
+                <div class="pm-step-title" data-i18n-zh="需求、生产缺陷" data-i18n-en="Requirements &amp; prod defects">需求、生产缺陷</div>
+                <p class="pm-step-desc" data-i18n-zh="需求与线上缺陷进池，按版本口径统计数量与涉及的系统。" data-i18n-en="Requirements and online defects enter the pool, counted per version along with the systems involved.">需求与线上缺陷进池，按版本口径统计数量与涉及的系统。</p>
+              </div>
+            </div>
+            <div class="pm-step-item">
+              <span class="pm-step-idx">2</span>
+              <div>
+                <div class="pm-step-title" data-i18n-zh="开发" data-i18n-en="Development">开发</div>
+                <p class="pm-step-desc" data-i18n-zh="待开发、开发中、待验收三态一屏看清，谁在做什么不需要再问。" data-i18n-en="To-do, in progress, and to-review in one view — no need to ask who is on what.">待开发、开发中、待验收三态一屏看清，谁在做什么不需要再问。</p>
+              </div>
+            </div>
+            <div class="pm-step-item">
+              <span class="pm-step-idx">3</span>
+              <div>
+                <div class="pm-step-title" data-i18n-zh="精雕" data-i18n-en="Polish">精雕</div>
+                <p class="pm-step-desc" data-i18n-zh="已验收需求汇总，并统计功能分支上的代码增减行数，交付分量看得见。" data-i18n-en="Accepted requirements roll up here, with added and deleted code lines on the feature branch — the weight of delivery made visible.">已验收需求汇总，并统计功能分支上的代码增减行数，交付分量看得见。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pm-stagegroup">
+            <div class="pm-stagegroup-head">
+              <span class="pm-stagegroup-name" data-i18n-zh="测试阶段" data-i18n-en="Test stage">测试阶段</span>
+              <span class="pm-stagegroup-sub" data-i18n-zh="设计用例 → 执行 → 修复 → 验收" data-i18n-en="Design → Run → Fix → Verify">设计用例 → 执行 → 修复 → 验收</span>
+            </div>
+            <div class="pm-step-item">
+              <span class="pm-step-idx">4</span>
+              <div>
+                <div class="pm-step-title" data-i18n-zh="设计测试用例" data-i18n-en="Design test cases">设计测试用例</div>
+                <p class="pm-step-desc" data-i18n-zh="用例总数与本版新增、删除一目了然，随版本一起定稿。" data-i18n-en="Total cases plus this version's additions and deletions at a glance, frozen with the version.">用例总数与本版新增、删除一目了然，随版本一起定稿。</p>
+              </div>
+            </div>
+            <div class="pm-step-item">
+              <span class="pm-step-idx">5</span>
+              <div>
+                <div class="pm-step-title" data-i18n-zh="测试任务执行" data-i18n-en="Run test tasks">测试任务执行</div>
+                <p class="pm-step-desc" data-i18n-zh="待执行与已执行用例随测试任务实时更新，进度不用追着问。" data-i18n-en="Pending and completed cases update live as tasks run — no chasing for status.">待执行与已执行用例随测试任务实时更新，进度不用追着问。</p>
+              </div>
+            </div>
+            <div class="pm-step-item">
+              <span class="pm-step-idx">6</span>
+              <div>
+                <div class="pm-step-title" data-i18n-zh="BUG 修复" data-i18n-en="Fix bugs">BUG 修复</div>
+                <p class="pm-step-desc" data-i18n-zh="待修复、修复中、待验收清晰分列，失败用例自动变成一条可追踪的 BUG。" data-i18n-en="To-fix, fixing, and to-verify listed clearly; a failed case becomes a traceable bug automatically.">待修复、修复中、待验收清晰分列，失败用例自动变成一条可追踪的 BUG。</p>
+              </div>
+            </div>
+            <div class="pm-step-item">
+              <span class="pm-step-idx">7</span>
+              <div>
+                <div class="pm-step-title" data-i18n-zh="BUG 验收" data-i18n-en="Verify bugs">BUG 验收</div>
+                <p class="pm-step-desc" data-i18n-zh="已验收 BUG 与已通过用例相互印证，质量到底如何有数可依。" data-i18n-en="Accepted bugs and passed cases confirm each other, so quality is measured, not guessed.">已验收 BUG 与已通过用例相互印证，质量到底如何有数可依。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="pm-stagegroup">
+            <div class="pm-stagegroup-head">
+              <span class="pm-stagegroup-name" data-i18n-zh="发布阶段" data-i18n-en="Release stage">发布阶段</span>
+              <span class="pm-stagegroup-sub" data-i18n-zh="验收通过后发布交付" data-i18n-en="Ship once verified">验收通过后发布交付</span>
+            </div>
+            <div class="pm-step-item">
+              <span class="pm-step-idx">8</span>
+              <div>
+                <div class="pm-step-title" data-i18n-zh="发布" data-i18n-en="Release">发布</div>
+                <p class="pm-step-desc" data-i18n-zh="验收通过后发布命名版本，该版知识与用例集合整份定稿、只读留存，成为下一次迭代的起点。线上问题回流生产缺陷池，闭环回到第一步。"
+                   data-i18n-en="Once verified, publish a named version: its knowledge and test-case set are frozen and kept read-only, becoming the base for the next iteration. Online issues flow back into the prod-defect pool — the loop closes at step one.">验收通过后发布命名版本，该版知识与用例集合整份定稿、只读留存，成为下一次迭代的起点。线上问题回流生产缺陷池，闭环回到第一步。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="pm-stages-note"
+           data-i18n-zh="统计范围可按版本切换，数字<b>每 5 秒自动刷新</b>。"
+           data-i18n-en="Switch the scope by version; numbers <b>refresh every 5 seconds</b>.">统计范围可按版本切换，数字<b>每 5 秒自动刷新</b>。</p>
+      </div>
+    </section>
+
+    <!-- ============ 工具链 ============ -->
+    <section class="section" id="skill" style="scroll-margin-top: 76px;">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n-zh="工具链" data-i18n-en="TOOLCHAIN">工具链</span>
+          <h2 class="section-title"
+              data-i18n-zh="页面只读，<em>干活交给 AI 和接口</em>。"
+              data-i18n-en="The page is read-only. <em>Let AI and the API do the writing.</em>">页面只读，<em>干活交给 AI 和接口</em>。</h2>
+          <p class="section-sub"
+             data-i18n-zh="网页负责把唯一事实摆在眼前；所有写操作走同一条开放接口——既可以被脚本调用，也可以交给装了 PMS Skill 的 AI 编程助手。"
+             data-i18n-en="The web view keeps one source of truth in front of everyone. Every write goes through the same open API — callable from scripts, or handed to an AI coding assistant with the PMS Skill installed.">网页负责把唯一事实摆在眼前；所有写操作走同一条开放接口——既可以被脚本调用，也可以交给装了 PMS Skill 的 AI 编程助手。</p>
+        </div>
+
+        <div class="pm-tools">
+          <div class="pm-tool">
+            <div class="pm-tool-head">
+              <span class="pm-tool-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 18v3"/></svg>
+              </span>
+              <span class="pm-tool-name" data-i18n-zh="只读界面" data-i18n-en="Read-only web view">只读界面</span>
+              <span class="pm-tool-tag" data-i18n-zh="展示" data-i18n-en="View">展示</span>
+            </div>
+            <p data-i18n-zh="需求、开发 BUG、生产缺陷、测试用例与测试任务集中在页面展示：状态流转自动留痕、版本发布即定稿、流水线节点实时统计。页面不提供写入口，没人能绕过流程手工改状态，所有人看到的数字永远一致。"
+               data-i18n-en="Requirements, dev bugs, prod defects, test cases, and test tasks all live on one page: status changes are logged, releases freeze the record, and pipeline nodes count live. With no write controls on the page, nobody can bypass the process — everyone always sees the same numbers.">需求、开发 BUG、生产缺陷、测试用例与测试任务集中在页面展示：状态流转自动留痕、版本发布即定稿、流水线节点实时统计。页面不提供写入口，没人能绕过流程手工改状态，所有人看到的数字永远一致。</p>
+          </div>
+
+          <div class="pm-tool">
+            <div class="pm-tool-head">
+              <span class="pm-tool-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
+              </span>
+              <span class="pm-tool-name" data-i18n-zh="开放接口" data-i18n-en="Open API">开放接口</span>
+              <span class="pm-tool-tag" data-i18n-zh="结构化写入" data-i18n-en="Structured writes">结构化写入</span>
+            </div>
+            <p data-i18n-zh="在个人中心生成以 pms_ 开头的 Key，即可用 HTTP 接口读写：创建、编辑、删除工作项并指派版本，流转状态，维护测试用例，读取项目知识，查看测试任务并上报结果。所有写操作都有入口，也能接进你自己的脚本和内部系统。"
+               data-i18n-en="Generate a pms_-prefixed key in your account and read or write over HTTP: create, edit, and delete work items, assign versions, move statuses, maintain test cases, read project knowledge, and report test-task results. Every write has an entry point — and you can wire it into your own scripts and internal tools.">在个人中心生成以 pms_ 开头的 Key，即可用 HTTP 接口读写：创建、编辑、删除工作项并指派版本，流转状态，维护测试用例，读取项目知识，查看测试任务并上报结果。所有写操作都有入口，也能接进你自己的脚本和内部系统。</p>
+          </div>
+
+          <div class="pm-tool">
+            <div class="pm-tool-head">
+              <span class="pm-tool-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+              </span>
+              <span class="pm-tool-name">PMS Skill</span>
+              <span class="pm-tool-tag" data-i18n-zh="AI 编程助手" data-i18n-en="AI coding assistant">AI 编程助手</span>
+            </div>
+            <p data-i18n-zh="把安装指令发给 AI 编程助手，它就能查看项目与版本知识、创建和流转工作项、维护测试用例、上报测试结果；还能走完开发闭环：认领需求 → 切版本分支与功能分支 → 开发提交 → 本地合并 → 上报分支与代码行 → 标记待验收。"
+               data-i18n-en="Send the install prompt to your AI coding assistant and it can read project and version knowledge, create and move work items, maintain test cases, and report results — plus run the whole dev loop: claim a requirement → branch from the version and feature branches → code and commit → merge locally → report the branch and line count → mark for review.">把安装指令发给 AI 编程助手，它就能查看项目与版本知识、创建和流转工作项、维护测试用例、上报测试结果；还能走完开发闭环：认领需求 → 切版本分支与功能分支 → 开发提交 → 本地合并 → 上报分支与代码行 → 标记待验收。</p>
+          </div>
+        </div>
+
+        <div class="pm-terminal">
+          <div class="pm-term-bar">
+            <span class="pm-dots"><i></i><i></i><i></i></span>
+            <span><b>PMS Skill</b> · <span data-i18n-zh="装好之后，直接用中文吩咐 AI 编程助手" data-i18n-en="Once installed, just brief your AI assistant in plain language">装好之后，直接用中文吩咐 AI 编程助手</span></span>
+          </div>
+          <div class="pm-term-body">
+            <div class="pm-term-line"><span class="prompt">&gt;</span><span class="txt" data-i18n-zh="拉取「门店管理」1.0.0 版本的待开发需求" data-i18n-en="Pull to-do requirements for Store Ops v1.0.0">拉取「门店管理」1.0.0 版本的待开发需求</span></div>
+            <div class="pm-term-line"><span class="prompt">&gt;</span><span class="txt" data-i18n-zh="创建一条需求并指派到 v1.1.0" data-i18n-en="Create a requirement and assign it to v1.1.0">创建一条需求并指派到 v1.1.0</span></div>
+            <div class="pm-term-line"><span class="prompt">&gt;</span><span class="txt" data-i18n-zh="把 REQ-0000009 认领并开始开发" data-i18n-en="Claim REQ-0000009 and start development">把 REQ-0000009 认领并开始开发</span></div>
+            <div class="pm-term-line"><span class="prompt">&gt;</span><span class="txt" data-i18n-zh="上报测试任务 5 的用例结果" data-i18n-en="Report case results for test task 5">上报测试任务 5 的用例结果</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 三步上手 ============ -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n-zh="快速上手" data-i18n-en="GET STARTED">快速上手</span>
+          <h2 class="section-title"
+              data-i18n-zh="三步，把研发流程<em>搬进流水线</em>。"
+              data-i18n-en="Three steps to move your workflow <em>onto one pipeline</em>.">三步，把研发流程<em>搬进流水线</em>。</h2>
+          <p class="section-sub"
+             data-i18n-zh="不用部署、不用安装——浏览器打开就能用，写操作交给接口和 AI。"
+             data-i18n-en="Nothing to deploy or install — open it in a browser, and let the API and AI handle the writing.">不用部署、不用安装——浏览器打开就能用，写操作交给接口和 AI。</p>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <h3 data-i18n-zh="打开平台，邮箱登录" data-i18n-en="Open the platform, sign in by email">打开平台，邮箱登录</h3>
+            <p data-i18n-zh="打开 project.yao-yang.cn，输入邮箱验证码即可登录；未注册的邮箱自动开通账号，无需记密码。"
+               data-i18n-en="Open project.yao-yang.cn and sign in with an email code — unregistered emails get an account automatically, and there's no password to remember.">打开 project.yao-yang.cn，输入邮箱验证码即可登录；未注册的邮箱自动开通账号，无需记密码。</p>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <h3 data-i18n-zh="建团队空间与项目" data-i18n-en="Create a team space and a project">建团队空间与项目</h3>
+            <p data-i18n-zh="团队空间与项目随时可建；维护项目知识、规划开发中版本，通过开放接口或 PMS Skill 写入第一版数据。"
+               data-i18n-en="Team spaces and projects take a moment to create. Set up project knowledge, plan a developing version, and feed the first data in through the open API or PMS Skill.">团队空间与项目随时可建；维护项目知识、规划开发中版本，通过开放接口或 PMS Skill 写入第一版数据。</p>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <h3 data-i18n-zh="生成 Key，接上 AI 或脚本" data-i18n-en="Generate a key, connect AI or scripts">生成 Key，接上 AI 或脚本</h3>
+            <p data-i18n-zh="到个人中心生成开放接口 Key；复制安装指令发给 AI 编程助手安装 PMS Skill，或者直接拿 Key 调开放接口。"
+               data-i18n-en="Generate an open-API key in your account. Copy the install prompt to your AI coding assistant to set up the PMS Skill — or call the open API directly with the key.">到个人中心生成开放接口 Key；复制安装指令发给 AI 编程助手安装 PMS Skill，或者直接拿 Key 调开放接口。</p>
+          </div>
+        </div>
+
+        <details class="note">
+          <summary data-i18n-zh="PMS Skill 是怎么装的、能做哪些事？" data-i18n-en="How does the PMS Skill install, and what can it do?">PMS Skill 是怎么装的、能做哪些事？</summary>
+          <div class="note-body">
+            <p data-i18n-zh="在个人中心「开放接口 Key」为一条 Key 点「安装指令」，把带完整 Key 的一句话原样发给 AI 编程助手。它会读取公开的 Skill 文档 https://project.yao-yang.cn/skill.md，按自己的方式安装名为 pms 的 Skill，并把平台地址与 Key 记在本地。"
+               data-i18n-en="In your account under Open API Keys, click Install prompt for a key and send the one-line instruction (with the full key) to your AI coding assistant. It reads the public skill document at https://project.yao-yang.cn/skill.md, installs a skill named pms its own way, and stores the base URL and key locally.">在个人中心「开放接口 Key」为一条 Key 点「安装指令」，把带完整 Key 的一句话原样发给 AI 编程助手。它会读取公开的 Skill 文档 https://project.yao-yang.cn/skill.md，按自己的方式安装名为 pms 的 Skill，并把平台地址与 Key 记在本地。</p>
+            <p data-i18n-zh="装好后，它可以查看项目与版本知识、创建 / 编辑 / 删除工作项并指派版本、流转状态、维护测试用例、查看测试任务并上报结果，还能按「认领需求 → 开发 → 完成」的闭环切分支、提交、合并并标记待验收。"
+               data-i18n-en="Once installed it can read project and version knowledge, create / edit / delete work items and assign versions, move statuses, maintain test cases, view test tasks and report results — and run the claim → build → finish loop, branching, committing, merging locally, and marking for review.">装好后，它可以查看项目与版本知识、创建 / 编辑 / 删除工作项并指派版本、流转状态、维护测试用例、查看测试任务并上报结果，还能按「认领需求 → 开发 → 完成」的闭环切分支、提交、合并并标记待验收。</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker" data-i18n-zh="常见问题" data-i18n-en="FAQ">常见问题</span>
+          <h2 class="section-title"
+              data-i18n-zh="使用之前，<em>先了解这些</em>"
+              data-i18n-en="Good to know <em>before you start</em>">使用之前，<em>先了解这些</em></h2>
+        </div>
+
+        <div class="faq">
+          <details>
+            <summary data-i18n-zh="为什么网页不能直接编辑工作项？" data-i18n-en="Why can't I edit work items on the web page?">为什么网页不能直接编辑工作项？</summary>
+            <p class="faq-a"
+               data-i18n-zh="为了保持唯一事实来源：页面只读，所有写操作都走同一套开放接口与 PMS Skill，状态变更自动留痕，也没人能绕过流程手工改状态。团队打开网页，看到的永远是同一份真实进度。"
+               data-i18n-en="To keep one source of truth: the web view is read-only and every write goes through the same open API and PMS Skill. Status changes are logged automatically, and nobody can bypass the process by hand. Whenever anyone opens the page, it's the same real progress.">为了保持唯一事实来源：页面只读，所有写操作都走同一套开放接口与 PMS Skill，状态变更自动留痕，也没人能绕过流程手工改状态。团队打开网页，看到的永远是同一份真实进度。</p>
+          </details>
+          <details>
+            <summary data-i18n-zh="必须使用 AI 编程助手吗？" data-i18n-en="Do I have to use an AI coding assistant?">必须使用 AI 编程助手吗？</summary>
+            <p class="faq-a"
+               data-i18n-zh="不必须。开放接口可以直接接入你的脚本、CI 流程或内部系统；PMS Skill 只是最顺手的一种方式，适合把「认领需求 → 开发 → 验收」的整个闭环交给 AI。"
+               data-i18n-en="No. The open API plugs into your own scripts, CI, or internal systems. The PMS Skill is simply the most convenient way in, especially for handing the whole claim → build → review loop to AI.">不必须。开放接口可以直接接入你的脚本、CI 流程或内部系统；PMS Skill 只是最顺手的一种方式，适合把「认领需求 → 开发 → 验收」的整个闭环交给 AI。</p>
+          </details>
+          <details>
+            <summary data-i18n-zh="项目和版本是什么关系？" data-i18n-en="How do projects and versions relate?">项目和版本是什么关系？</summary>
+            <p class="faq-a"
+               data-i18n-zh="项目刚起步时处于初版阶段，所有需求围绕「初版」推进；发布第一个命名版本后进入版本化管理，后续每个迭代都在各自版本下规划、验收和定稿。"
+               data-i18n-en="A new project starts in its initial stage, with everything moving under &ldquo;initial&rdquo;. After the first named release it moves to versioned management, and each later iteration plans, verifies, and freezes under its own version.">项目刚起步时处于初版阶段，所有需求围绕「初版」推进；发布第一个命名版本后进入版本化管理，后续每个迭代都在各自版本下规划、验收和定稿。</p>
+          </details>
+          <details>
+            <summary data-i18n-zh="谁能看到我的项目？Key 安全吗？" data-i18n-en="Who can see my project? Are keys safe?">谁能看到我的项目？Key 安全吗？</summary>
+            <p class="faq-a"
+               data-i18n-zh="平台用邮箱验证码登录，团队空间与项目按成员管理，不是成员看不到内容。开放接口 Key 以所属账号的身份调用，可以创建多个，也能随时在个人中心删除重建，旧 Key 立即失效。"
+               data-i18n-en="Sign-in is by email code, and team spaces and projects are member-scoped — non-members can't see them. An open API key acts as its owner's account; you can create several and delete or recreate them in your account at any time, with the old key invalidated immediately.">平台用邮箱验证码登录，团队空间与项目按成员管理，不是成员看不到内容。开放接口 Key 以所属账号的身份调用，可以创建多个，也能随时在个人中心删除重建，旧 Key 立即失效。</p>
+          </details>
+          <details>
+            <summary data-i18n-zh="测试任务是怎么跑的？" data-i18n-en="How do test tasks work?">测试任务是怎么跑的？</summary>
+            <p class="faq-a"
+               data-i18n-zh="在平台发起测试任务，系统会冻结当时的用例快照与测试点；执行结果通过开放接口或 PMS Skill 上报，失败时自动生成开发 BUG 并回填，任务也可显式结束。"
+               data-i18n-en="Start a test task on the platform and it freezes a snapshot of the cases and their test points. Results are reported through the open API or PMS Skill; a failure automatically files a dev bug and links it back, and the task can be ended explicitly.">在平台发起测试任务，系统会冻结当时的用例快照与测试点；执行结果通过开放接口或 PMS Skill 上报，失败时自动生成开发 BUG 并回填，任务也可显式结束。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CTA ============ -->
+    <section class="section" style="padding-top: 0;">
+      <div class="container">
+        <div class="cta-band">
+          <h2 data-i18n-zh="把研发过程，<em>搬进一条流水线</em>。"
+              data-i18n-en="Move your delivery process <em>onto one pipeline</em>.">把研发过程，<em>搬进一条流水线</em>。</h2>
+          <p data-i18n-zh="邮箱验证码即可开通，未注册邮箱自动创建账号；团队空间与项目随时可建。"
+             data-i18n-en="Open an account with just an email code — unregistered emails are created automatically. Team spaces and projects are ready whenever you are.">邮箱验证码即可开通，未注册邮箱自动创建账号；团队空间与项目随时可建。</p>
+          <div class="hero-ctas" style="margin-bottom: 0;">
+            <a class="btn btn-primary" href="https://project.yao-yang.cn/" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              <span data-i18n-zh="打开软件流水线平台" data-i18n-en="Open Software Pipeline">打开软件流水线平台</span>
+            </a>
+            <a class="btn btn-ghost" href="#skill" data-i18n-zh="了解 PMS Skill" data-i18n-en="Explore the PMS Skill">了解 PMS Skill</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span data-i18n-zh="© 2026 软件流水线平台 · 需求到发布的过程管理" data-i18n-en="© 2026 Software Pipeline · Process management from requirement to release">© 2026 软件流水线平台 · 需求到发布的过程管理</span>
+      <span>
+        <a href="../../" data-i18n-zh="所有工具" data-i18n-en="All tools">所有工具</a>
+        &nbsp;·&nbsp;
+        <a href="https://project.yao-yang.cn/" target="_blank" rel="noopener">project.yao-yang.cn ↗</a>
+      </span>
+    </div>
+  </footer>
+
+  <script src="../../assets/js/i18n.js"></script>
+  <script src="../../assets/js/hero-gl.js"></script>
+</body>
+</html>

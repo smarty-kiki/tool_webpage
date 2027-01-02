@@ -1,6 +1,11 @@
 product.yao-yang.cn {
     tls 378031327@qq.com
     root * /var/www/tool_webpage/public
+
+    # php-vibe-coding-frame 介绍页已下线，旧地址统一 301 到独立官网
+    redir /tools/php-vibe-coding-frame https://www.php-frame.cn/ permanent
+    redir /tools/php-vibe-coding-frame/* https://www.php-frame.cn/ permanent
+
     file_server
     encode gzip
 }
